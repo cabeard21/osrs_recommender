@@ -41,6 +41,7 @@ cdef class ScoringContext:
     cdef int[::1] size_damage_per_size, size_damage_max_size, target_size
     cdef int[::1] status_kind, status_duration, halberd, serpentine
     cdef int[::1] dragonbane_accuracy, dragonbane_damage
+    cdef int[::1] golembane_accuracy, golembane_damage
     cdef int[::1] demonbane_weapon, holy_water, purging_staff, scorching_bow
     cdef int[::1] target_demon, demonbane_vulnerability, demonbane_spell, mark_of_darkness
     cdef int priority

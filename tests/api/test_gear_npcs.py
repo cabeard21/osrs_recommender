@@ -30,6 +30,42 @@ def test_npc_detail_preserves_target_size(client):
     assert detail["target"]["size"] == 5
 
 
+@pytest.mark.parametrize(
+    ("variant", "npc_id", "hitpoints", "defence", "crush"),
+    [("Quest", 16309, 565, 125, 20), ("Post-quest", 16305, 755, 175, 40)],
+)
+def test_mad_angel_catalog_target_can_be_optimized(
+    client, session_factory, variant, npc_id, hitpoints, defence, crush
+):
+    body = scenario(client, session_factory)
+    result = client.get("/ui-api/gear/targets", params={"q": "Mad Angel"}).json()
+    entry = next(item for item in result["items"] if item["variant"] == variant)
+    assert entry["npc_id"] == npc_id
+    assert entry["support_status"] == "supported"
+    detail = client.get("/ui-api/gear/targets/" + entry["key"]).json()
+    target = detail["target"]
+    assert (target["hitpoints"], target["defence_level"], target["bonuses"]["crush"]) == (
+        hitpoints,
+        defence,
+        crush,
+    )
+    assert target["size"] == 3
+    assert target["traits"] == ["golem"]
+    assert (target["weakness_element"], target["weakness_percent"]) == ("earth", 15)
+    assert target["poison_susceptibility"] == target["venom_susceptibility"] == "immune"
+    assert detail["limitations"][0].startswith("Standard-phase attacks only.")
+    assert not any("golembane" in limitation.lower() for limitation in detail["limitations"])
+    body["roles"][0].update(
+        target=target,
+        target_selection={"key": entry["key"], "catalog_revision": result["catalog_revision"]},
+    )
+    reply = client.post("/ui-api/gear/optimizations", json=body)
+    assert reply.status_code == 200, reply.text
+    payload = reply.json()
+    assert payload["scenario"]["roles"][0]["target"]["name"] == f"Mad Angel ({variant})"
+    assert payload["result"]["selected_solution"]["score"] > 0
+
+
 def test_acidic_bloodveld_catalog_defences_roundtrip(client, session_factory):
     body = scenario(client, session_factory, ids=(861, 892))
     result = client.get("/ui-api/gear/targets", params={"q": "9573"}).json()

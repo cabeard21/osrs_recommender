@@ -59,6 +59,8 @@ from tracker.gear.evaluation import (
 )
 from tracker.gear.facts import equipment_fact, hypothetical_snapshot
 from tracker.gear.fixed_reporting import active as fixed_reporting_active
+from tracker.gear.golembane import BONUSES as GOLEMBANE_BONUSES
+from tracker.gear.golembane import MODEL_VERSION as GOLEMBANE_MODEL_VERSION
 from tracker.gear.halberd_charging import CrystalChargingPolicy
 from tracker.gear.hopper import MODEL_VERSION as HOPPER_MODEL_VERSION
 from tracker.gear.lazy_reporting import active as lazy_reporting_active
@@ -1769,6 +1771,21 @@ class _Search:
                 retained = list(
                     dict.fromkeys([*retained, *(i for i in ordered if i in DRAGONBANE_FORMS)])
                 )
+            if slot == "weapon" and any(
+                role.target is not None
+                and "golem" in role.target.traits
+                and not role.safe_spotting
+                and (
+                    role.style == "crush"
+                    if role.combat_options is None
+                    else role.style in {"stab", "slash", "crush"}
+                    and "crush" in role.combat_options.attack_types
+                )
+                for role in self.request.roles
+            ):
+                retained = list(
+                    dict.fromkeys([*retained, *(i for i in ordered if i in GOLEMBANE_BONUSES)])
+                )
             if slot == "ammunition":
                 # Equal-strength dragon bolts have distinct target-dependent procs.
                 # Preserve every reviewed effect/form without dropping ordinary candidates.
@@ -2944,6 +2961,7 @@ def optimize(
         "leafy_model_version": LEAFY_MODEL_VERSION,
         "demonbane_model_version": DEMONBANE_MODEL_VERSION,
         "dragonbane_model_version": DRAGONBANE_MODEL_VERSION,
+        "golembane_model_version": GOLEMBANE_MODEL_VERSION,
         "vampyre_model_version": VAMPYRE_MODEL_VERSION,
         "size_damage_model_version": SIZE_DAMAGE_MODEL_VERSION,
         "slayer_tasks": {role.id: role.on_slayer_task for role in request.roles},

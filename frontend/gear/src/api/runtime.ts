@@ -134,6 +134,21 @@ export function performanceMetrics(value: CombatPerformance): Metrics {
     )
       throw new Error("Invalid dragonbane effect metadata");
   }
+  if (value.golembane_bonus != null) {
+    const effect = object(value.golembane_bonus);
+    const expected =
+      effect.item_id === 21742
+        ? 30
+        : effect.item_id === 25641 || effect.item_id === 25643
+          ? 15
+          : null;
+    if (
+      expected === null ||
+      effect.accuracy_percent !== expected ||
+      effect.damage_percent !== expected
+    )
+      throw new Error("Invalid golembane effect metadata");
+  }
   if (value.demonbane_bonus != null) {
     const effect = object(value.demonbane_bonus);
     if (

@@ -33,6 +33,7 @@ from tracker.gear.demonbane import MODEL_VERSION as DEMONBANE_MODEL_VERSION
 from tracker.gear.dragonbane import MODEL_VERSION as DRAGONBANE_MODEL_VERSION
 from tracker.gear.elemental_amulets import MODEL_VERSION as ELEMENTAL_AMULET_MODEL_VERSION
 from tracker.gear.facts import hypothetical_snapshot
+from tracker.gear.golembane import MODEL_VERSION as GOLEMBANE_MODEL_VERSION
 from tracker.gear.hopper import MODEL_VERSION as HOPPER_MODEL_VERSION
 from tracker.gear.leafy import MODEL_VERSION as LEAFY_MODEL_VERSION
 from tracker.gear.models import CombatPerformance
@@ -293,6 +294,7 @@ def calculate_evaluation(
         "leafy_model_version": LEAFY_MODEL_VERSION,
         "demonbane_model_version": DEMONBANE_MODEL_VERSION,
         "dragonbane_model_version": DRAGONBANE_MODEL_VERSION,
+        "golembane_model_version": GOLEMBANE_MODEL_VERSION,
         "vampyre_model_version": VAMPYRE_MODEL_VERSION,
         "size_damage_model_version": SIZE_DAMAGE_MODEL_VERSION,
         "slayer_tasks": {role.id: role.on_slayer_task for role in scenario.roles},

@@ -259,6 +259,12 @@ class DragonbaneBonus(GearModel):
     slayer_damage_additive: bool = False
 
 
+class GolembaneBonus(GearModel):
+    item_id: int
+    accuracy_percent: int
+    damage_percent: int
+
+
 class VampyreBonus(GearModel):
     tier: int = Field(ge=1, le=3)
     attack_source: Literal["ordinary", "silver", "ivandis_rod", "specialist"]
@@ -293,6 +299,7 @@ class CombatPerformance(GearModel):
     status_damage: StatusDamage | None = None
     demonbane_bonus: DemonbaneBonus | None = None
     dragonbane_bonus: DragonbaneBonus | None = None
+    golembane_bonus: GolembaneBonus | None = None
     leafy_bonus: LeafyBonus | None = None
     seeking_arrow_bonus: SeekingArrowBonus | None = None
     slayer_effects: tuple[SlayerEffect, ...] = ()
