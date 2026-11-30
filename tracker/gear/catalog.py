@@ -33,6 +33,11 @@ from tracker.gear.dragonbane import requirement as dragonbane_requirement
 from tracker.gear.elemental_amulets import FORMS as ELEMENTAL_AMULETS
 from tracker.gear.elemental_amulets import REVISION as ELEMENTAL_AMULET_REVISION
 from tracker.gear.elemental_amulets import apply_review as elemental_amulet_review
+from tracker.gear.golembane import FORMS as GOLEMBANE_FORMS
+from tracker.gear.golembane import REVISION as GOLEMBANE_REVISION
+from tracker.gear.golembane import TRADEABLE as GOLEMBANE_TRADEABLE
+from tracker.gear.golembane import apply_review as golembane_review
+from tracker.gear.golembane import requirement as golembane_requirement
 from tracker.gear.halberds import FORMS as HALBERD_FORMS
 from tracker.gear.halberds import REVISION as HALBERD_REVISION
 from tracker.gear.halberds import TRADEABLE as HALBERD_TRADEABLE
@@ -276,6 +281,7 @@ def load_catalog(
         row = size_damage_review(
             dragonbane_review(demonbane_review(halberd_review(leafy_review(row))))
         )
+        row = golembane_review(row)
         row = vampyre_review(row)
         row = void_ranged_review(row)
         if row["id"] == 12931:
@@ -365,6 +371,8 @@ def load_catalog(
             )
         if row["id"] in DRAGONBANE_FORMS:
             requirement = dragonbane_requirement(row["id"])
+        if row["id"] in GOLEMBANE_FORMS:
+            requirement = golembane_requirement(row["id"])
         if row["id"] in VAMPYRE_FORMS and row["id"] not in DEMONBANE_FORMS:
             requirement = vampyre_requirement(row["id"])
         if row["id"] in VOID_RANGED_FORMS:
@@ -383,6 +391,7 @@ def load_catalog(
                     or row["id"] in VAMPYRE_FORMS
                     or row["id"] in VOID_RANGED_FORMS
                     or row["id"] in DRAGONBANE_FORMS
+                    or row["id"] in GOLEMBANE_FORMS
                     or row["id"] in DEMONBANE_FORMS
                     or row["id"] in LEAFY_FORMS
                     or row["id"] in HALBERD_FORMS
@@ -402,6 +411,8 @@ def load_catalog(
                     if row["id"] in {12931, COLOSSAL_BLADE} or row["id"] in SALVE_FORMS
                     else row["id"] in DRAGONBANE_TRADEABLE
                     if row["id"] in DRAGONBANE_FORMS
+                    else row["id"] in GOLEMBANE_TRADEABLE
+                    if row["id"] in GOLEMBANE_FORMS
                     else row["id"] in HALBERD_TRADEABLE
                     if row["id"] in HALBERD_FORMS
                     else row["id"] in DEMONBANE_TRADEABLE
@@ -474,6 +485,7 @@ def load_catalog(
             + HALBERD_REVISION
             + DEMONBANE_REVISION
             + DRAGONBANE_REVISION
+            + GOLEMBANE_REVISION
             + VAMPYRE_REVISION
             + VOID_RANGED_REVISION
             + SIZE_DAMAGE_REVISION
@@ -502,6 +514,7 @@ def load_catalog(
             + HALBERD_REVISION
             + DEMONBANE_REVISION
             + DRAGONBANE_REVISION
+            + GOLEMBANE_REVISION
             + VAMPYRE_REVISION
             + VOID_RANGED_REVISION
             + SIZE_DAMAGE_REVISION

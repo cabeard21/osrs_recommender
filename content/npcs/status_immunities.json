@@ -3,6 +3,14 @@
   "additional_source": "https://oldschool.runescape.wiki/w/Poison",
   "reviewed_at": "2026-11-14",
   "items": {
+    "[16305, \"Mad Angel\", \"Post-quest\"]": {
+      "poison_susceptibility": "immune",
+      "venom_susceptibility": "immune"
+    },
+    "[16309, \"Mad Angel\", \"Quest\"]": {
+      "poison_susceptibility": "immune",
+      "venom_susceptibility": "immune"
+    },
     "[8619, \"Alchemical Hydra\", \"Electric\"]": {
       "poison_susceptibility": "immune",
       "venom_susceptibility": "immune"

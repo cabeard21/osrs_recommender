@@ -166,6 +166,12 @@ export function CombatOptionSummary({
             " · Damage adds to the Slayer task bonus: combined +40% maximum hit"}
         </p>
       )}
+      {performance?.golembane_bonus && (
+        <p aria-label="Golembane effect">
+          Golembane +{performance.golembane_bonus.accuracy_percent}% attack roll
+          and +{performance.golembane_bonus.damage_percent}% maximum hit
+        </p>
+      )}
       {performance?.demonbane_bonus && (
         <p aria-label="Demonbane effect">
           Demonbane: +

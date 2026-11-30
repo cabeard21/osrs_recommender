@@ -19,6 +19,7 @@ from tracker.gear.demonbane import SPELLS as DEMONBANE_SPELLS
 from tracker.gear.demonbane import WEAPON_BONUSES
 from tracker.gear.dragonbane import BONUSES as DRAGONBANE_BONUSES
 from tracker.gear.elemental_amulets import applied_spell_bonus
+from tracker.gear.golembane import BONUSES as GOLEMBANE_BONUSES
 
 __all__ = ["DEMONBANE_SPELLS"]
 from tracker.gear.leafy import BROAD_AMMO, LEAF_WEAPONS
@@ -33,6 +34,7 @@ from tracker.gear.models import (
     EliteVoidRangedBonus,
     EquipmentBonuses,
     EquipmentDefinition,
+    GolembaneBonus,
     HitsplatPerformance,
     HopperPerformance,
     LeafyBonus,
@@ -599,6 +601,11 @@ def _calculate(
         else (0, 0)
     )
     dragon_crossbow = bool(dragon_damage and style == "ranged")
+    golem_accuracy, golem_damage = (
+        GOLEMBANE_BONUSES.get(weapon.id, (0, 0))
+        if weapon and style == "crush" and "golem" in target.traits
+        else (0, 0)
+    )
     demon = "demon" in target.traits
     demon_spell = (
         style == "magic" and powered_attack is None and spell in DEMONBANE_SPELLS and demon
@@ -698,6 +705,7 @@ def _calculate(
         or holy_water
         or elite_void
         or dragon_damage
+        or golem_damage
         or (style == "magic" and wilderness_weapon_passive)
         or (style == "magic" and spell == "magic_dart")
     )
@@ -970,6 +978,9 @@ def _calculate(
         attack = attack * (100 + vampyre.ring_accuracy_percent) // 100
     if leafy_axe:
         max_hit = max_hit * 47 // 40
+    if golem_damage:
+        attack = attack * (100 + golem_accuracy) // 100
+        max_hit = max_hit * (100 + golem_damage) // 100
     size_effect = (
         weapon.size_damage_bonus if weapon and style in {"stab", "slash", "crush"} else None
     )
@@ -1259,6 +1270,11 @@ def _calculate(
             slayer_damage_additive=bool(dragon_crossbow and additive_task_damage),
         )
         if weapon and dragon_damage
+        else None,
+        golembane_bonus=GolembaneBonus(
+            item_id=weapon.id, accuracy_percent=golem_accuracy, damage_percent=golem_damage
+        )
+        if weapon and golem_damage
         else None,
         slayer_effects=slayer_reports,
         salve_bonus=salve_report,

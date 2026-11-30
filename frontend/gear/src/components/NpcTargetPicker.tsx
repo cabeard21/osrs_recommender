@@ -145,6 +145,9 @@ export function NpcTargetPicker({
     }
   };
   const base = detail?.target;
+  const vampyre = base?.traits?.some((trait) =>
+    ["vampyre1", "vampyre2", "vampyre3"].includes(trait),
+  );
   const modified = base && target && !sameValue(base, target);
   const overrideFields = [
     "defence_level",
@@ -282,11 +285,15 @@ export function NpcTargetPicker({
             <p key={reason}>{reason}</p>
           ))}
           {detail.support_status === "supported" &&
-            base?.traits?.some((trait) =>
-              ["vampyre1", "vampyre2", "vampyre3"].includes(trait),
-            ) &&
+            (vampyre || detail.name === "Mad Angel") &&
             strings(detail.limitations) && (
-              <div aria-label="Vampyre target restrictions">
+              <div
+                aria-label={
+                  vampyre
+                    ? "Vampyre target restrictions"
+                    : "Mad Angel combat model limitations"
+                }
+              >
                 {detail.limitations.map((note) => (
                   <p key={note} className="npc-note">
                     {note}

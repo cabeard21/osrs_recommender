@@ -45,6 +45,8 @@ WARRIORS_GUILD_CYCLOPES = frozenset(
 CYCLOPS_IMMUNITY_REASONS = frozenset(
     {"Target has ranged damage immunity.", "Target has magic damage immunity."}
 )
+# These profiles can use the standard-phase damage rolls from the pinned source.
+MAD_ANGEL_PROFILES = frozenset({(16305, "Mad Angel", "Post-quest"), (16309, "Mad Angel", "Quest")})
 
 
 class NpcCatalog:
@@ -61,7 +63,7 @@ class NpcCatalog:
             + status_payload
             + json.dumps(manifest.get("reviewed_profiles", {}), sort_keys=True).encode()
             + json.dumps(manifest.get("mechanic_exceptions", {}), sort_keys=True).encode()
-            + b"ordinary-npc-traits-v9-target-size"
+            + b"ordinary-npc-traits-v10-mad-angel"
             + LEAFY_REVISION
             + DEMONBANE_REVISION
             + DRAGONBANE_REVISION
@@ -89,6 +91,7 @@ class NpcCatalog:
         skills, defence = row.get("skills", {}), row.get("defensive", {})
         identity = (row["id"], row["name"], row.get("version", ""))
         guild_cyclops = identity in WARRIORS_GUILD_CYCLOPES
+        mad_angel = identity in MAD_ANGEL_PROFILES
         vampyre = VAMPYRES.get(identity)
         attributes = set(row.get("attributes", ()))
         tiers = attributes.intersection(TIER_NOTES)
@@ -132,8 +135,7 @@ class NpcCatalog:
             reasons.append("Leafy target profile has not been reviewed.")
         exception = manifest.get("mechanic_exceptions", {}).get(str(row["id"]))
         if exception and not (
-            row["id"] == 13012
-            and row.get("version") == "Regular"
+            (mad_angel or (row["id"] == 13012 and row.get("version") == "Regular"))
             and exception["reasons"] == ["Target has phase-specific damage rules."]
         ):
             # These immunities are enforced per discipline, including Auto branches.
@@ -225,6 +227,11 @@ class NpcCatalog:
             )
             + (
                 [
+                    "Standard-phase attacks only. Sweep and smite counterattack bonuses, reflected "
+                    "blast damage, enrage timing, survival and movement are not simulated.",
+                ]
+                if mad_angel
+                else [
                     "Ordinary attacks only; Moon curses, healing, survival and encounter "
                     "downtime are not simulated."
                 ]

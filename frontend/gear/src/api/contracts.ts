@@ -565,6 +565,11 @@ export interface CombatPerformance {
     damage_percent: number;
     slayer_damage_additive: boolean;
   } | null;
+  golembane_bonus?: {
+    item_id: number;
+    accuracy_percent: number;
+    damage_percent: number;
+  } | null;
   demonbane_bonus?: {
     item_id: number | null;
     spell: string | null;

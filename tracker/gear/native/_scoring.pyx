@@ -273,6 +273,8 @@ cdef class ScoringContext:
         self.serpentine = packed["serpentine"]
         self.dragonbane_accuracy = packed["dragonbane_accuracy"]
         self.dragonbane_damage = packed["dragonbane_damage"]
+        self.golembane_accuracy = packed["golembane_accuracy"]
+        self.golembane_damage = packed["golembane_damage"]
         self.demonbane_weapon = packed["demonbane_weapon"]
         self.holy_water = packed["holy_water"]
         self.purging_staff = packed["purging_staff"]
@@ -627,6 +629,9 @@ cdef class ScoringContext:
                 maximum += floor_div(maximum * floor_div(demon_damage * vulnerability, 100), 100)
             if style < 3 and self.target_leafy[index] and self.leafy_weapon[weapon] == 2:
                 maximum = floor_div(maximum * 47, 40)
+            if style == 2 and self.target_traits[index] & 8 and self.golembane_accuracy[weapon]:
+                attack = floor_div(attack * (100 + self.golembane_accuracy[weapon]), 100)
+                maximum = floor_div(maximum * (100 + self.golembane_damage[weapon]), 100)
             if style < 3:
                 maximum += self.size_damage_per_size[weapon] * min(self.target_size[index], self.size_damage_max_size[weapon])
             if maximum < 0:

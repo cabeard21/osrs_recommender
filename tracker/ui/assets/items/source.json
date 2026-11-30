@@ -6205,6 +6205,16 @@
       "source": "https://static.runelite.net/cache/item/icon/30062.png",
       "retrieved_on": "2026-11-23",
       "sha256": "ce74633d8c31449d459eee94b9cd9324f6eca22ca867a021de810e934c9a4ecd"
+    },
+    "25641": {
+      "source": "https://static.runelite.net/cache/item/icon/25641.png",
+      "retrieved_on": "2026-11-30",
+      "sha256": "ee61f4c5de9a33ad9495ebd6dc542d8d86b617b84402c5e108d57ce56875fc75"
+    },
+    "25643": {
+      "source": "https://static.runelite.net/cache/item/icon/25643.png",
+      "retrieved_on": "2026-11-30",
+      "sha256": "ee61f4c5de9a33ad9495ebd6dc542d8d86b617b84402c5e108d57ce56875fc75"
     }
   }
 }

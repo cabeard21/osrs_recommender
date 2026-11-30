@@ -70,6 +70,28 @@ const detail = {
 const selection = { key: detail.key, catalog_revision: "rev" };
 const response = (value: unknown) => ({ ok: true, json: async () => value });
 
+it("shows the limitations of the supported Mad Angel target", async () => {
+  const angel = {
+    ...detail,
+    name: "Mad Angel",
+    variant: "Post-quest",
+    npc_id: 16305,
+    limitations: ["Standard-phase attacks only."],
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => response(angel)),
+  );
+  render(
+    <NpcTargetPicker
+      selection={selection}
+      target={angel.target}
+      onChange={vi.fn()}
+    />,
+  );
+  expect(await screen.findByText("Standard-phase attacks only.")).toBeVisible();
+});
+
 it("prominently explains that unreviewed NPCs cannot be optimized", async () => {
   vi.stubGlobal(
     "fetch",
