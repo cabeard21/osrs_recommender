@@ -129,7 +129,7 @@ def test_future_optimizer_preserves_account_facts_and_invalidates_results(
     position = point.bounding_box()
     # Plotly's transparent drag layer receives the physical pointer event.
     page.mouse.click(position["x"] + position["width"] / 2, position["y"] + position["height"] / 2)
-    expect(page.locator("[data-testid=gear-curve-picker]")).to_contain_text("8 actions")
+    expect(page.locator("[data-testid=gear-curve-picker]")).to_have_value("8 actions")
     expect(page.locator("[data-testid=gear-selected-action-limit]")).to_contain_text(
         "Selected action limit: 8"
     )

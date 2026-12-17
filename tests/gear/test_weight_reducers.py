@@ -72,9 +72,46 @@ def test_common_reducers_are_members_only_and_other_capes_keep_blockers(catalog)
     assert catalog.items[13340].unsupported_effects and catalog.items[13342].unsupported_effects
 
 
-def test_cape_purchase_uses_inventory_market_and_observation_avoids_purchase(catalog):
+@pytest.mark.parametrize(
+    "bag,worn,minimum",
+    [
+        (10053, 28839, 1),
+        (10055, 28842, 1),
+        (10057, 28845, 4),
+        (10059, 28848, 4),
+        (10061, 28851, 10),
+        (10063, 28854, 10),
+        (10065, 28857, 1),
+        (10067, 28860, 1),
+        (10069, 10073, 40),
+        (10071, 10074, 66),
+    ],
+)
+def test_hunter_reducer_ownership_and_wear(catalog, bag, worn, minimum):
+    from tracker.gear.weight_reducers import normalize_reducer_request
+
+    slot = catalog.items[worn].slot
+    assert normalize_reducer_request(request(locks={slot: bag}), catalog.items).locks == {
+        slot: worn
+    }
+    for physical in (bag, worn):
+        row = fact(catalog, worn, snapshot(physical, hunter=minimum))
+        assert row["planning_ownership"]["status"] == "owned"
+        assert not item_problems(worn, row, request())
+        assert not purchases({worn}, {worn: row}, request("usable"))
+    if minimum > 1:
+        assert fact(catalog, worn, snapshot(bag, hunter=minimum - 1))["wear"]["status"] == (
+            "unsatisfied"
+        )
+    assert fact(catalog, worn, snapshot(bag, members=False, hunter=99))["wear"]["status"] == (
+        "unsatisfied"
+    )
+
+
+@pytest.mark.parametrize("bag,worn", [(10059, 28848), (10069, 10073), (10071, 10074)])
+def test_hunter_purchase_uses_inventory_market_and_observation_avoids_purchase(catalog, bag, worn):
     prices = {
-        10071: SimpleNamespace(
+        bag: SimpleNamespace(
             high_price_gp=54,
             high_trade_at=NOW,
             low_price_gp=None,
@@ -83,12 +120,12 @@ def test_cape_purchase_uses_inventory_market_and_observation_avoids_purchase(cat
             source="live",
         )
     }
-    for owned in ((), (10071,), (10074,)):
-        row = fact(catalog, 10074, snapshot(*owned, hunter=66), prices)
+    for owned in ((), (bag,), (worn,)):
+        row = fact(catalog, worn, snapshot(*owned, hunter=66), prices)
         assert row["price"]["amount_gp"] == 54
         assert row["acquisition"] == "tradeable"
-        needed = purchases({10074}, {10074: row}, request("usable"))
-        assert [p["item_id"] for p in needed] == ([] if owned else [10071])
+        needed = purchases({worn}, {worn: row}, request("usable"))
+        assert [p["item_id"] for p in needed] == ([] if owned else [bag])
 
 
 def test_execution_resolves_bag_locks_assumptions_and_exclusions(catalog):
@@ -109,7 +146,7 @@ def test_execution_resolves_bag_locks_assumptions_and_exclusions(catalog):
 def test_reviewed_set_and_acquisition_gates(catalog):
     from tracker.gear.weight_reducers import REVIEWED_FORMS
 
-    assert len(REVIEWED_FORMS) == 76
+    assert len(REVIEWED_FORMS) == 84
     assert all(
         catalog.items[i].requirements_complete and not catalog.items[i].unsupported_effects
         for i in REVIEWED_FORMS

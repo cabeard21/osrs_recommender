@@ -60,8 +60,20 @@ class AccountFacts(BaseModel):
         scans = {v.container: v for v in self.container_scans}
         if len(items) != len(self.observed_items) or len(scans) != len(self.container_scans):
             raise ValueError("Duplicate account facts")
-        values = {name: getattr(self, name) for name in type(self).model_fields}
-        return AccountSnapshot(**(values | {"observed_items": items, "container_scans": scans}))
+        return AccountSnapshot(
+            player_id=self.player_id,
+            username=self.username,
+            skills=self.skills,
+            quests=self.quests,
+            quest_observations=self.quest_observations,
+            unlocks=self.unlocks,
+            observed_items=items,
+            container_scans=scans,
+            quest_points=self.quest_points,
+            combat_level=self.combat_level,
+            members=self.members,
+            last_sync_at=self.last_sync_at,
+        )
 
 
 class SnapshotEnvelope(BaseModel):
