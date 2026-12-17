@@ -258,11 +258,14 @@ function useGearState(client: GearClient) {
     state.multi.objectiveGroupId,
   ]);
   useEffect(() => {
-    const navigate = () =>
+    const navigate = () => {
+      // PvP is an independent editor. Keep the underlying workspace intact.
+      if (location.hash === "#pvp") return;
       dispatch({
         type: "navigate",
         mode: location.hash.startsWith("#multi") ? "multi" : "single",
       });
+    };
     navigate();
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);

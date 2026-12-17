@@ -87,13 +87,19 @@ authoritative Python validation.
 
 ## Export a mobile bank tag
 
-Each live optimized configuration has an **Export mobile bank tag** action.
-It exports the equipment currently displayed, including ammunition, selected Auto
-discipline and tradeoff results. Multi exports each configuration separately.
-The tag matches the equipment grid in the first three bank columns, preserving
-gaps for empty slots. It includes owned and unowned equipment using the exact
-equipped IDs, including charged forms. Supplies and manual trials are excluded.
-Outdated results export their displayed equipment; rerun optimization to use edits.
+**Export mobile bank tag** uses the selected result, including ammunition,
+the selected Auto discipline and tradeoff choices. Multi exports each configuration
+separately. Equipment follows the worn gear layout in the first three bank columns.
+
+PvP Tribrid exports the entire selected setup in one tag. Tank gear occupies the
+equipment grid. Switches fill columns five through eight in rows, starting with
+Melee, then Ranged, Magic and Special attack. Shared items appear once, including
+when comparison filters hide them.
+
+Tags include owned and unowned equipment. The export uses the catalog's inventory
+form where available and otherwise keeps the exact item ID, including charged
+forms. Supplies and manual trials are excluded. Outdated results export their
+displayed equipment. Rerun optimization to use edits.
 
 Open the export dialog and choose **Copy code**, or select and copy its read-only
 text if clipboard access is unavailable. In OSRS mobile, open the Bank Tags menu,

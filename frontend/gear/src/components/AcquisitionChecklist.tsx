@@ -68,12 +68,8 @@ export function AcquisitionChecklist({
     itemById(id)?.name ?? inventoryNames.get(id) ?? `Item #${id}`;
   const bankEquipment = (equipment: Record<string, number>) =>
     equipmentFor(
-      Object.fromEntries(
-        Object.entries(equipment).map(([slot, id]) => [
-          slot,
-          itemById(id)?.facts?.equipment?.inventory_form_id ?? id,
-        ]),
-      ),
+      equipment,
+      (id) => itemById(id)?.facts?.equipment?.inventory_form_id,
     );
   const exactForm = (id: number) => {
     const item = itemById(id);

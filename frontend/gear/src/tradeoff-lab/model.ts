@@ -1,4 +1,5 @@
 import { formatKg } from "../api/carriedWeight";
+import { formatProbability } from "../components/probabilityFormat";
 import savedExample from "./example.json";
 
 export type MetricKey = string;
@@ -69,7 +70,7 @@ export function formatMetric(
 ): string {
   if (!Number.isFinite(value)) return "Unavailable";
   if (metric?.unit === "kg") return formatKg(value);
-  if (metric?.unit === "probability") return `${(value * 100).toFixed(2)}%`;
+  if (metric?.unit === "probability") return formatProbability(value);
   if (metric?.unit === "GP") return `${value.toLocaleString()} GP`;
   if (metric?.unit === "percent") return `${value.toFixed(2)}%`;
   return value.toLocaleString("en-US", {

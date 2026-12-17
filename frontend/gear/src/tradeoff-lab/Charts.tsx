@@ -229,43 +229,39 @@ export function ParallelChart({
   selectedId,
   onSelect,
   metrics = METRICS,
-}: ChartProps) {
+  minAxisGap = 0,
+  describePoints = false,
+}: ChartProps & { minAxisGap?: number; describePoints?: boolean }) {
   const bounds = metrics.map((m) => metricBounds(points, m.key));
+  const gaps = Math.max(1, metrics.length - 1);
+  const width = Math.max(500, minAxisGap * gaps);
+  const axisX = (index: number) => 100 + index * (width / gaps);
   const path = (point: LabPoint) =>
     metrics
       .map(
         (m, i) =>
-          `${i ? "L" : "M"}${100 + i * (500 / Math.max(1, metrics.length - 1))},${255 - normalizeMetric(metricValue(point, m.key), bounds[i]) * 207}`,
+          `${i ? "L" : "M"}${axisX(i)},${255 - normalizeMetric(metricValue(point, m.key), bounds[i]) * 207}`,
       )
       .join(" ");
   return (
     <>
       <svg
         className="lab-chart"
-        viewBox="0 0 700 300"
+        viewBox={`0 0 ${width + 200} 300`}
+        style={minAxisGap ? { minWidth: width + 200 } : undefined}
         role="group"
         aria-label={`${metrics.length} objective parallel coordinates`}
       >
         {metrics.map((m, i) => (
           <g key={m.key} className="lab-grid">
-            <line
-              x1={100 + i * (500 / Math.max(1, metrics.length - 1))}
-              x2={100 + i * (500 / Math.max(1, metrics.length - 1))}
-              y1="48"
-              y2="255"
-            />
-            <text
-              x={100 + i * (500 / Math.max(1, metrics.length - 1))}
-              y="20"
-              textAnchor="middle"
-              className="lab-axis"
-            >
+            <line x1={axisX(i)} x2={axisX(i)} y1="48" y2="255" />
+            <text x={axisX(i)} y="20" textAnchor="middle" className="lab-axis">
               {m.shortLabel}
             </text>
             {[0, 0.5, 1].map((t) => (
               <text
                 key={t}
-                x={88 + i * (500 / Math.max(1, metrics.length - 1))}
+                x={axisX(i) - 12}
                 y={259 - t * 207}
                 textAnchor="end"
               >
@@ -297,7 +293,7 @@ export function ParallelChart({
               role="button"
               tabIndex={0}
               aria-pressed={point.id === selectedId}
-              aria-label={`Parallel select ${point.label}`}
+              aria-label={`Parallel select ${describePoints ? pointDescription(point, metrics) : point.label}`}
               onClick={() => onSelect(point.id)}
               onKeyDown={(e) => activate(e, () => onSelect(point.id))}
             >

@@ -1,0 +1,38 @@
+.header-handoff svg {
+  display: none;
+}
+
+@media (max-width: 840px) {
+  .header-live .header-handoff span {
+    display: none;
+  }
+  .header-live .header-handoff svg {
+    display: block;
+  }
+}
+
+@media (max-width: 700px) {
+  .header.header-live {
+    gap: 6px;
+  }
+  .header-live .header-modes {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .header-live .mobile-menu,
+  .header-live .header-handoff {
+    flex: none;
+    width: 40px;
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 375px) {
+  .header.header-live {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .header-live .header-modes button {
+    padding-inline: clamp(2px, calc(10vw - 30px), 7px);
+  }
+}

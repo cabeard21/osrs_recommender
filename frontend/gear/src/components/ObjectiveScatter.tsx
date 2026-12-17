@@ -1,4 +1,5 @@
 import { formatKg } from "../api/carriedWeight";
+import { formatProbability } from "./probabilityFormat";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import "../styles/objective-scatter.css";
 
@@ -23,7 +24,7 @@ const value = (point: Point, id: string): number =>
 const format = (number: number, axis: Axis) => {
   if (!Number.isFinite(number)) return "Unavailable";
   if (axis.unit === "kg") return formatKg(number);
-  if (axis.unit === "probability") return `${(number * 100).toFixed(2)}%`;
+  if (axis.unit === "probability") return formatProbability(number);
   if (axis.unit === "GP") return `${number.toLocaleString()} GP`;
   if (axis.unit === "GP/damage") return `${number.toFixed(4)} GP/damage`;
   if (axis.unit === "percent") return `${number.toFixed(2)}%`;
@@ -290,6 +291,7 @@ export function ObjectiveScatter({
               (axis) => `${axis.label}: ${format(value(point, axis.id), axis)}`,
             )
             .join("; ");
+          const description = `${details}; Purchase cost: ${point.purchase_cost_gp.toLocaleString("en-US")} GP`;
           return (
             <circle
               key={point.id}
@@ -312,15 +314,12 @@ export function ObjectiveScatter({
               tabIndex={!disabled && point.id === tabStop?.id ? 0 : -1}
               aria-disabled={disabled}
               aria-pressed={selected}
-              aria-label={`Select tradeoff ${point.id}, ${details}`}
+              aria-label={`Select tradeoff ${point.id}, ${description}`}
               onFocus={() => setFocusedId(point.id)}
               onClick={() => !disabled && onSelect(point.id)}
               onKeyDown={(event) => pointKeyDown(event, point.id)}
             >
-              <title>
-                {details}; Purchase cost:{" "}
-                {point.purchase_cost_gp.toLocaleString("en-US")} GP
-              </title>
+              <title>{description}</title>
             </circle>
           );
         })}

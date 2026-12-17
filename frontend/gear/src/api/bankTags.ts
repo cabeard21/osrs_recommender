@@ -16,18 +16,38 @@ const positions: Record<Slot, readonly [number, number]> = {
   ring: [2, 4],
 };
 
-export function mobileBankTag(equipment: Equipment): string | null {
+// Leave one column between the equipment grid and the four-wide inventory.
+const inventoryWidth = 4;
+const inventoryStart = 4;
+
+export function mobileBankTag(
+  equipment: Equipment,
+  switchSets: readonly Equipment[] = [],
+): string | null {
+  const worn = slots.map((slot) => equipment[slot]);
+  const switches = switchSets.flatMap((set) => slots.map((slot) => set[slot]));
   if (
-    slots.some((slot) => {
-      const id = equipment[slot];
-      return id !== null && (!Number.isSafeInteger(id) || id <= 0);
-    })
+    [...worn, ...switches].some(
+      (id) => id !== null && (!Number.isSafeInteger(id) || id <= 0),
+    )
   )
     return null;
-  const entries = slots.flatMap((slot) => {
-    const id = equipment[slot];
-    return id === null ? [] : [[id, ...positions[slot]]];
-  });
+  const extras = [...new Set(switches)].filter(
+    (id) => id !== null && !worn.includes(id),
+  );
+  const entries = [
+    ...slots.flatMap((slot, i) => {
+      const id = worn[i];
+      return id === null || worn.indexOf(id) !== i
+        ? []
+        : [[id, ...positions[slot]]];
+    }),
+    ...extras.map((id, i) => [
+      id,
+      inventoryStart + (i % inventoryWidth),
+      Math.floor(i / inventoryWidth),
+    ]),
+  ];
   return entries.length
     ? [1, entries.length, ...entries.flat()].join(",")
     : null;
