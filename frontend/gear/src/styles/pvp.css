@@ -1,0 +1,13 @@
+.pvp-editor .saved-setups .button-row {
+  margin-top: 8px;
+}
+.pvp-editor .saved-setups button {
+  font-size: 13px;
+}
+.pvp-workspace .configuration,
+.pvp-workspace .result-column {
+  scroll-margin-top: 4px;
+}
+.pvp-workspace :is(.configuration, .result-column):focus {
+  outline: none;
+}

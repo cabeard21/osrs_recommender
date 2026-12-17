@@ -16,13 +16,16 @@ export const EQUIPMENT_ACCESS_LABELS: Record<Draft["mode"], string> = {
 };
 
 /** The API names the ammo slot "ammunition"; the UI's slot list uses "ammo". */
-export function equipmentFor(equipment: Record<string, number>): Equipment {
+export function equipmentFor(
+  equipment: Record<string, number>,
+  inventoryForm?: (id: number) => number | null | undefined,
+): Equipment {
   return {
     ...emptyEquipment(),
     ...Object.fromEntries(
       Object.entries(equipment).map(([slot, id]) => [
         slot === "ammunition" ? "ammo" : slot,
-        id,
+        inventoryForm?.(id) ?? id,
       ]),
     ),
   };

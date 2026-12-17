@@ -53,8 +53,19 @@ it("serializes exact equipped IDs and preserves gaps without changing equipment"
   );
 });
 
+it("packs unique switches four across beside the worn gear in set and slot order", () => {
+  const melee = { ...equipment, weapon: 11802, feet: 3105 };
+  const ranged = { ...equipment, ammo: 892, weapon: 861, feet: 3105 };
+  const magic = { ...equipment, weapon: 4675, ring: null };
+  expect(mobileBankTag(equipment, [melee, ranged, magic, melee])).toBe(
+    "1,8,10828,1,0,4151,0,2,2550,2,4,11802,4,0,3105,5,0,892,6,0,861,7,0,4675,4,1",
+  );
+  expect(mobileBankTag(equipment, [emptyEquipment(), equipment])).toBe(code);
+});
+
 it("rejects empty equipment and malformed IDs rather than emitting partial tags", () => {
   expect(mobileBankTag(emptyEquipment())).toBeNull();
+  expect(mobileBankTag(emptyEquipment(), [emptyEquipment()])).toBeNull();
   for (const id of [
     0,
     -1,
@@ -67,6 +78,11 @@ it("rejects empty equipment and malformed IDs rather than emitting partial tags"
   ]) {
     expect(
       mobileBankTag({ ...equipment, weapon: id } as typeof equipment),
+    ).toBeNull();
+    expect(
+      mobileBankTag(equipment, [
+        { ...equipment, weapon: id } as typeof equipment,
+      ]),
     ).toBeNull();
   }
 });

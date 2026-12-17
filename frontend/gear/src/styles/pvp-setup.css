@@ -1,0 +1,124 @@
+.pvp-setup,
+.pvp-settings,
+.pvp-setup label,
+.pvp-setup button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pvp-settings {
+  display: grid;
+  gap: 12px;
+}
+
+.pvp-roles,
+.pvp-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 198px), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.pvp-role {
+  background: var(--color-surface-container);
+  padding: 6px 10px;
+}
+
+.pvp-role > label strong {
+  font-size: 14px;
+  color: var(--color-on-surface);
+}
+
+.pvp-setup details {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.pvp-role > details,
+.pvp-opponent > details {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 2px;
+}
+
+.pvp-setup details[open] > summary {
+  margin-bottom: 8px;
+}
+
+.pvp-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  align-items: end;
+  gap: 4px 10px;
+}
+
+.pvp-setup .check > input {
+  flex-shrink: 0;
+}
+
+.pvp-setup .pvp-opponent {
+  container-type: inline-size;
+  padding: 6px 0 10px;
+  border-top: 1px solid var(--color-outline);
+  border-radius: 0;
+}
+
+.pvp-opponent-row,
+.pvp-objective {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 130px auto auto;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pvp-opponent-row strong {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.pvp-objective {
+  grid-template-columns: minmax(0, 1fr) 56px auto;
+}
+
+.pvp-opponent-row button,
+.pvp-objective button {
+  padding: 8px;
+  min-height: 36px;
+}
+
+.pvp-objective label,
+.pvp-opponent-row label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(72px, 28%);
+}
+
+.pvp-objective .numeric {
+  text-align: right;
+}
+
+.pvp-setup .setup-card {
+  container-type: inline-size;
+}
+
+@container (max-width: 345px) {
+  .pvp-opponent-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .pvp-opponent-row strong {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .pvp-objective label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .pvp-objective {
+    align-items: end;
+  }
+  .pvp-objective .numeric {
+    margin-bottom: 10px;
+  }
+}

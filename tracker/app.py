@@ -66,6 +66,9 @@ def create_app(
     from tracker.api.gear_optimizations import router as optimization_router
 
     app.include_router(optimization_router)
+    from tracker.api.gear_pvp import router as pvp_router
+
+    app.include_router(pvp_router)
     from tracker.api.gear_objective_runs import router as objective_run_router
 
     app.include_router(objective_run_router)

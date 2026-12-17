@@ -1,0 +1,148 @@
+.pvp-equipment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.pvp-kit-key button {
+  padding: 6px 10px;
+  color: var(--color-secondary);
+  font-size: 13px;
+}
+.pvp-kit .section-title,
+.pvp-kit-key {
+  margin-bottom: 10px;
+}
+.pvp-kit .check,
+.pvp-switches label {
+  margin: 0;
+}
+.pvp-kit .segmented button {
+  text-transform: none;
+}
+.pvp-kit-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+.pvp-kit-key small,
+.pvp-worn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pvp-kit-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.pvp-kit-scroll:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+.pvp-kit .pvp-kit-scroll table {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.pvp-kit .pvp-kit-scroll :is(th, td) {
+  min-width: 132px;
+  padding: 7px 5px;
+  border-bottom: 1px solid var(--color-outline);
+  text-transform: none;
+}
+.pvp-kit .pvp-kit-scroll th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-surface-container-low);
+  min-width: 78px;
+  width: 86px;
+}
+.pvp-kit-scroll th[aria-current="true"] {
+  color: var(--color-primary);
+  box-shadow: inset 0 -2px var(--color-primary);
+}
+.pvp-kit-scroll .is-changed {
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+.pvp-worn {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pvp-worn > :is(img, svg) {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex: none;
+}
+.pvp-item-markers {
+  display: grid;
+  flex: none;
+  margin-left: auto;
+  gap: 3px;
+}
+.pvp-switches label {
+  flex-direction: row;
+  align-items: center;
+  white-space: nowrap;
+}
+.pvp-sequences {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+}
+.pvp-sequences .setup-card h3 {
+  margin: 0;
+}
+.pvp-sequences ol {
+  list-style-type: decimal;
+  padding-left: 22px;
+  font-size: 13px;
+}
+.pvp-sequences li {
+  margin-top: 10px;
+}
+.pvp-sequences .pvp-worn {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.pvp-sequences li::marker {
+  color: var(--color-primary);
+  font-family: var(--font-data-md);
+}
+@media (max-width: 700px) {
+  .pvp-kit > .section-title .button-row {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .pvp-kit > .section-title button[aria-haspopup="dialog"] {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .pvp-kit .segmented button {
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+  .pvp-kit .pvp-kit-scroll table {
+    font-size: 12px;
+  }
+  .pvp-kit .pvp-kit-scroll :is(th, td) {
+    min-width: 120px;
+    padding: 6px 4px;
+    overflow-wrap: anywhere;
+  }
+  .pvp-kit .pvp-kit-scroll th:first-child {
+    min-width: 65px;
+    width: 65px;
+  }
+  .pvp-kit-scroll .pvp-worn {
+    gap: 3px;
+  }
+  .pvp-kit-scroll .pvp-worn > :is(img, svg) {
+    width: 23px;
+    height: 23px;
+  }
+}

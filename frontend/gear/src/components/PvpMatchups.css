@@ -1,0 +1,84 @@
+.pvp-matchups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  container-type: inline-size;
+}
+.pvp-matchups details {
+  padding: 0;
+}
+.pvp-matchups summary {
+  padding: 12px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pvp-matchups summary strong {
+  color: var(--color-on-surface);
+}
+.pvp-matchups summary .blue {
+  display: inline-block;
+  margin-left: 12px;
+}
+.pvp-attack-stats {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--color-surface-container);
+  font-size: 13px;
+}
+.pvp-attack-stats + .pvp-attack-stats {
+  border-top: 1px solid var(--color-outline);
+}
+.pvp-attack-stats dl {
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+}
+.pvp-attack-stats dd {
+  font-size: 13px;
+}
+.pvp-attack-stats small {
+  grid-column: 2;
+}
+.pvp-matchups .pvp-ko {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px 20px;
+}
+.pvp-ko-chart {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+}
+.pvp-ko-chart .numeric {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  font-size: 12px;
+  text-align: right;
+  color: var(--color-on-surface-variant);
+}
+.pvp-ko-chart + input {
+  display: block;
+  margin-left: 42px;
+  width: calc(100% - 42px);
+}
+.pvp-ko-chart + input + div {
+  margin-left: 42px;
+}
+@container (max-width: 680px) {
+  .pvp-matchups .pvp-ko,
+  .pvp-attack-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pvp-attack-stats small {
+    grid-column: 1;
+  }
+}
+@container (max-width: 460px) {
+  .pvp-attack-stats dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

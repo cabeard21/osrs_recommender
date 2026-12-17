@@ -1,7 +1,9 @@
+import { PvpWorkspace } from "./components/PvpWorkspace";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import {
   Box,
+  Download,
   History,
   LayoutDashboard,
   Settings,
@@ -18,13 +20,16 @@ import { ItemInspector } from "./components/ItemInspector";
 import { Dialog } from "./components/Dialog";
 import { Timestamp } from "./components/Timestamp";
 import { RunStatus } from "./components/RunStatus";
+import { RunBar } from "./components/RunBar";
+import { LiveAccountContext } from "./components/LiveAccountContext";
 import type { FixtureFailure } from "./api/contracts";
 import { optimizationRequest } from "./api/optimizationRequest";
+import "./styles/gear-header.css";
 
 const STACKED_LAYOUT_QUERY = "(max-width: 900px)";
 
-function focusFirstInvalidField() {
-  const field = document.querySelector<HTMLElement>(
+function focusFirstInvalidField(workspace: HTMLElement | null) {
+  const field = workspace?.querySelector<HTMLElement>(
     '.configuration [aria-invalid="true"]',
   );
   if (!field) return false;
@@ -56,26 +61,29 @@ export default function App() {
     equipmentStatus,
     changeEquipmentStatus,
   } = useGear();
+  const [pvp, setPvp] = useState(liveMode && location.hash === "#pvp");
+  useEffect(() => {
+    const change = () => setPvp(liveMode && location.hash === "#pvp");
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, [liveMode]);
+  const [visited, setVisited] = useState(pvp);
+  useEffect(() => {
+    if (pvp) setVisited(true);
+  }, [pvp]);
   const [menu, setMenu] = useState(false);
-  const protocolRef = useRef<HTMLElement>(null);
+  const regularWorkspace = useRef<HTMLElement>(null);
   const validationRef = useRef<HTMLParagraphElement>(null);
   const [runAttempt, setRunAttempt] = useState(0);
   useEffect(() => {
-    if (current.error && current.errorIsValidation && !focusFirstInvalidField())
+    if (
+      !pvp &&
+      current.error &&
+      current.errorIsValidation &&
+      !focusFirstInvalidField(regularWorkspace.current)
+    )
       validationRef.current?.focus();
-  }, [current.error, current.errorIsValidation, runAttempt]);
-  useEffect(() => {
-    const bar = protocolRef.current;
-    if (!bar || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() =>
-      document.documentElement.style.setProperty(
-        "--protocol-height",
-        `${bar.offsetHeight}px`,
-      ),
-    );
-    observer.observe(bar);
-    return () => observer.disconnect();
-  }, []);
+  }, [pvp, current.error, current.errorIsValidation, runAttempt]);
   // Selecting a tradeoff updates parsed solutions within the same live run.
   const resultIdentity = current.result?.live ?? current.result;
   const lastResult = useRef({ mode: state.mode, result: resultIdentity });
@@ -83,18 +91,22 @@ export default function App() {
     const previous = lastResult.current;
     lastResult.current = { mode: state.mode, result: resultIdentity };
     if (
+      pvp ||
       previous.mode !== state.mode ||
       !resultIdentity ||
       previous.result === resultIdentity ||
       !window.matchMedia(STACKED_LAYOUT_QUERY).matches
     )
       return;
-    document.querySelector(".result-column")?.scrollIntoView?.();
-  }, [state.mode, resultIdentity]);
+    regularWorkspace.current
+      ?.querySelector(".result-column")
+      ?.scrollIntoView?.();
+  }, [pvp, state.mode, resultIdentity]);
   const solution = current.result?.solutions.find(
     (s) => s.id === current.solutionId,
   );
   const navigate = (mode: "single" | "multi") => {
+    setPvp(false);
     location.hash = mode;
     dispatch({ type: "navigate", mode });
   };
@@ -115,7 +127,7 @@ export default function App() {
     handleRun();
   };
   const scrollToSection = (selector: string) =>
-    document.querySelector(selector)?.scrollIntoView?.();
+    regularWorkspace.current?.querySelector(selector)?.scrollIntoView?.();
   const nav = (
     <>
       <div className="brand">
@@ -218,7 +230,16 @@ export default function App() {
     : "Running deterministic fixture…";
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          const workspace = document.getElementById("main");
+          workspace?.focus({ preventScroll: true });
+          workspace?.scrollIntoView?.();
+        }}
+      >
         Skip to workspace
       </a>
       <aside className="sidebar" aria-label="Application navigation">
@@ -230,7 +251,7 @@ export default function App() {
         </Dialog>
       )}
       <div className="main-shell">
-        <header className="header">
+        <header className={liveMode ? "header header-live" : "header"}>
           <button
             className="mobile-menu"
             onClick={() => setMenu(true)}
@@ -240,17 +261,28 @@ export default function App() {
           </button>
           <div className="header-modes">
             <button
-              aria-pressed={state.mode === "single"}
+              aria-pressed={!pvp && state.mode === "single"}
               onClick={() => navigate("single")}
             >
               Single-style
             </button>
             <button
-              aria-pressed={state.mode === "multi"}
+              aria-pressed={!pvp && state.mode === "multi"}
               onClick={() => navigate("multi")}
             >
               Multi-style
             </button>
+            {liveMode && (
+              <button
+                aria-pressed={pvp}
+                onClick={() => {
+                  location.hash = "pvp";
+                  setPvp(true);
+                }}
+              >
+                PvP Tribrid
+              </button>
+            )}
           </div>
           <span className={liveMode ? "account account-live" : "account"}>
             <strong>
@@ -263,9 +295,31 @@ export default function App() {
             </strong>
             {!liveMode && <small>Account fixture</small>}
           </span>
-          <button onClick={downloadHandoff}>Download ChatGPT handoff</button>
+          <button
+            className="header-handoff"
+            type={pvp ? "submit" : "button"}
+            form={pvp ? "pvp-handoff" : undefined}
+            onClick={pvp ? undefined : downloadHandoff}
+            aria-label="Download ChatGPT handoff"
+            title="Download ChatGPT handoff"
+          >
+            <Download size={18} aria-hidden="true" />
+            <span>Download ChatGPT handoff</span>
+          </button>
         </header>
-        <main id="main" tabIndex={-1}>
+        {(pvp || visited) && (
+          <main hidden={!pvp} id={pvp ? "main" : undefined} tabIndex={-1}>
+            <ErrorBoundary>
+              <PvpWorkspace active={pvp} />
+            </ErrorBoundary>
+          </main>
+        )}
+        <main
+          ref={regularWorkspace}
+          hidden={pvp}
+          id={pvp ? undefined : "main"}
+          tabIndex={-1}
+        >
           {!liveMode && (
             <div className="demo-banner">
               DEMO DATA · Deterministic fixtures only. No live account data,
@@ -279,84 +333,86 @@ export default function App() {
               scenario.
             </div>
           )}
-          <section className="protocol panel" ref={protocolRef}>
-            <div>
-              <h1>
-                {state.mode === "single"
-                  ? "Single-style optimizer"
-                  : "Multi-style planner"}
-              </h1>
-              {current.pending && (
-                <RunStatus
-                  key={`${state.mode}:${current.generation}`}
-                  message={pendingMessage}
-                  progress={progress}
-                />
-              )}
-              {!current.pending && <RunReadback />}
-              {current.draftChanged && !current.pending && (
-                <span className="badge">
-                  Settings changed since this result
-                  {outdatedChanges.length > 0 &&
-                    `: ${outdatedChanges.join(" · ")}`}
-                </span>
-              )}
-              {current.error && current.errorIsValidation && (
-                <p
-                  role="alert"
-                  className="field-error"
-                  tabIndex={-1}
-                  ref={validationRef}
+          <RunBar
+            active={!pvp}
+            actions={
+              <>
+                {current.result && (
+                  <>
+                    <button
+                      className="stacked-only"
+                      onClick={() => scrollToSection(".configuration")}
+                    >
+                      Edit settings
+                    </button>
+                    <button onClick={() => scrollToSection(".result-column")}>
+                      View results
+                    </button>
+                  </>
+                )}
+                {current.draftChanged &&
+                  current.acceptedDraft &&
+                  !current.pending && (
+                    <button onClick={() => edit(current.acceptedDraft!)}>
+                      Restore run settings
+                    </button>
+                  )}
+                <button
+                  className={isRunEmphasized ? "primary" : undefined}
+                  disabled={!state.context?.snapshotId || current.pending}
+                  onClick={handleRun}
                 >
-                  {current.error}
-                </p>
-              )}
-            </div>
-            <div className="button-row">
-              {current.result && (
-                <>
-                  <button
-                    className="stacked-only"
-                    onClick={() => scrollToSection(".configuration")}
-                  >
-                    Edit settings
-                  </button>
-                  <button onClick={() => scrollToSection(".result-column")}>
-                    View results
-                  </button>
-                </>
-              )}
-              {current.draftChanged &&
-                current.acceptedDraft &&
-                !current.pending && (
-                  <button onClick={() => edit(current.acceptedDraft!)}>
-                    Restore run settings
+                  {liveMode
+                    ? current.pending
+                      ? "Optimizing…"
+                      : current.result
+                        ? "Reoptimize"
+                        : "Run optimization"
+                    : current.pending
+                      ? "Simulating…"
+                      : current.result
+                        ? "Re-run fixture optimization"
+                        : "Run fixture optimization"}
+                </button>
+                {current.pending && (
+                  <button onClick={cancel}>
+                    {liveMode ? "Cancel optimization" : "Cancel simulation"}
                   </button>
                 )}
-              <button
-                className={isRunEmphasized ? "primary" : undefined}
-                disabled={!state.context?.snapshotId || current.pending}
-                onClick={handleRun}
+              </>
+            }
+          >
+            <h1>
+              {state.mode === "single"
+                ? "Single-style optimizer"
+                : "Multi-style planner"}
+            </h1>
+            {current.pending && (
+              <RunStatus
+                key={`${state.mode}:${current.generation}`}
+                message={pendingMessage}
+                progress={progress}
+              />
+            )}
+            {!current.pending && <RunReadback />}
+            {current.draftChanged && !current.pending && (
+              <span className="badge">
+                Settings changed since this result
+                {outdatedChanges.length > 0 &&
+                  `: ${outdatedChanges.join(" · ")}`}
+              </span>
+            )}
+            {current.error && current.errorIsValidation && (
+              <p
+                role="alert"
+                className="field-error"
+                tabIndex={-1}
+                ref={validationRef}
               >
-                {liveMode
-                  ? current.pending
-                    ? "Optimizing…"
-                    : current.result
-                      ? "Reoptimize"
-                      : "Run optimization"
-                  : current.pending
-                    ? "Simulating…"
-                    : current.result
-                      ? "Re-run fixture optimization"
-                      : "Run fixture optimization"}
-              </button>
-              {current.pending && (
-                <button onClick={cancel}>
-                  {liveMode ? "Cancel optimization" : "Cancel simulation"}
-                </button>
-              )}
-            </div>
-          </section>
+                {current.error}
+              </p>
+            )}
+          </RunBar>
           {contextError && (
             <div className="panel" role="alert">
               {contextError}
@@ -552,72 +608,11 @@ export default function App() {
           </footer>
         </main>
       </div>
-      {current.slot && (
+      {!pvp && current.slot && (
         <ErrorBoundary>
           <ItemInspector />
         </ErrorBoundary>
       )}
     </div>
-  );
-}
-
-function LiveAccountContext() {
-  const { state, loadContext } = useGear();
-  const live = state.context?.live;
-  if (!live) return null;
-  return (
-    <section className="panel account-context">
-      <h2>
-        {live.account?.last_sync_at ? "Account" : "No synchronized account"}
-      </h2>
-      {!live.account?.last_sync_at && (
-        <p>
-          Sync with RuneLite, then refresh. Until then nothing can be confirmed
-          as owned or wearable. <a href="/settings">Open Settings</a>
-        </p>
-      )}
-      <p>
-        {live.account?.username ?? "No account"} · Last synchronization:{" "}
-        {live.account?.last_sync_at ? (
-          <Timestamp value={live.account.last_sync_at} />
-        ) : (
-          "Never"
-        )}
-      </p>
-      <button onClick={() => void loadContext()}>Refresh account</button>
-      {live.data_source && (
-        <p>
-          Data source: {live.data_source.label} · Last retrieved:{" "}
-          <Timestamp value={live.data_source.fetched_at} />
-        </p>
-      )}
-      <details>
-        <summary>Detailed account observations</summary>
-        <p>
-          Observations describe the last accepted sync; they are not a live
-          connection.
-        </p>
-        {live.account && (
-          <p>
-            {Object.entries(live.account.skills)
-              .map(([key, skill]) => `${key}: ${skill.level}`)
-              .join(" · ") || "No skill observations"}
-          </p>
-        )}
-        {Object.entries(live.container_scans).map(([container, scan]) => (
-          <p key={container}>
-            {container}:{" "}
-            {scan
-              ? `${scan.note ?? "Last observed"} ${scan.scanned_at} (${scan.source})`
-              : "No scan — unknown"}
-          </p>
-        ))}
-        <p>
-          Older observations may be stale. Sync again to confirm current
-          equipment and ownership.
-        </p>
-        <p>Snapshot: {live.account?.snapshot_id ?? "Unavailable"}</p>
-      </details>
-    </section>
   );
 }
