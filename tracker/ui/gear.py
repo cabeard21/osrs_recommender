@@ -476,8 +476,8 @@ def render_optimizer(service: GearService, context: ContextProvider) -> None:
             if key not in ("id", "locks") and value is not None
         )
         controls.extend(control["locks"].values())
-    for control in controls:
-        control.on_value_change(lambda _: invalidate())
+    for widget in controls:
+        widget.on_value_change(lambda _: invalidate())
     with (
         ui.expansion("Equipment catalog and requirements")
         .classes("w-full")
