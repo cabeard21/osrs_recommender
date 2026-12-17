@@ -6,6 +6,9 @@ https://oldschool.runescape.wiki/w/Boots_of_lightness
 https://oldschool.runescape.wiki/w/Penance_gloves
 https://oldschool.runescape.wiki/w/Spotted_cape
 https://oldschool.runescape.wiki/w/Spottier_cape
+https://oldschool.runescape.wiki/w/Weight-reducing_clothing
+https://oldschool.runescape.wiki/w/Hunter/Level_up_table
+https://prices.runescape.wiki/api/v1/osrs/mapping
 """
 
 from __future__ import annotations
@@ -23,6 +26,8 @@ if TYPE_CHECKING:
 
 
 WEIGHT_REDUCER_REVIEW_VERSION = "common-weight-reducers-v1"
+# This calculator capture omits the eight camo pieces. Recheck on recapture.
+CAMO_CAPTURE_SHA256 = "96022a4a1764cc9d7d3d0a73f9434563e5f727e7c7f85eb1a79ab791dd4d678d"
 # Each row lists inventory/worn pairs (hood, cape, top, legs, gloves, boots).
 _GRACEFUL_SETS = {
     "": (
@@ -135,9 +140,21 @@ _GRACEFUL = {
     for colour, ids in _GRACEFUL_SETS.items()
     for (_, item), (piece, slot) in zip(ids, _PIECES, strict=True)
 }
+# Inventory ID, equipped ID, name, slot, Hunter level to wear (not to trap).
+CAMO_FORMS = (
+    (10053, 28839, "Wood camo top", "body", 1),
+    (10055, 28842, "Wood camo legs", "legs", 1),
+    (10057, 28845, "Jungle camo top", "body", 4),
+    (10059, 28848, "Jungle camo legs", "legs", 4),
+    (10061, 28851, "Desert camo top", "body", 10),
+    (10063, 28854, "Desert camo legs", "legs", 10),
+    (10065, 28857, "Polar camo top", "body", 1),
+    (10067, 28860, "Polar camo legs", "legs", 1),
+)
 REVIEWED_FORMS = MappingProxyType(
     {
         **_GRACEFUL,
+        **{worn: (name, slot) for _, worn, name, slot, _ in CAMO_FORMS},
         89: ("Boots of lightness", "feet"),
         10073: ("Spotted cape", "cape"),
         10074: ("Spottier cape", "cape"),
@@ -149,10 +166,12 @@ _WORN_BY_INVENTORY = {
     10069: 10073,
     10071: 10074,
     10553: 10554,
+    **{bag: worn for bag, worn, *_ in CAMO_FORMS},
     **{bag: worn for pairs in _GRACEFUL_SETS.values() for bag, worn in pairs},
 }
-_TRADEABLE = frozenset({10073, 10074})
+_TRADEABLE = frozenset({10073, 10074, *(worn for _, worn, *_ in CAMO_FORMS)})
 _LEVELS = {
+    **{worn: SkillLeaf(skill="hunter", level=level) for _, worn, _, _, level in CAMO_FORMS},
     10073: SkillLeaf(skill="hunter", level=40),
     10074: SkillLeaf(skill="hunter", level=66),
     10554: SkillLeaf(skill="defence", level=40),
@@ -182,6 +201,36 @@ ACQUISITION_REQUIREMENTS = MappingProxyType(
         for _, i in _GRACEFUL_SETS[colour]
     }
 )
+
+
+def camo_rows() -> list[dict[str, object]]:
+    """Supplement the calculator export from the pinned OSRSReboxed DB in weights.json.
+
+    Use the equipped record for combat and worn grams, the GE record for packed grams.
+    """
+    top = {"defence_stab": 10, "defence_slash": 15, "defence_crush": 19, "defence_ranged": 12}
+    legs = {
+        "ranged": -7,
+        "defence_stab": 11,
+        "defence_slash": 10,
+        "defence_crush": 10,
+        "defence_ranged": 10,
+    }
+    return [
+        {
+            "id": worn,
+            "inventory_form_id": bag,
+            "name": name,
+            "slot": slot,
+            "bonuses": top if slot == "body" else legs,
+            "worn_weight_grams": -3000 if slot == "body" else -2000,
+            "inventory_weight_grams": 226,
+            "ammo_for": [],
+            "attack_speed": 1,
+            "unsupported_effects": [],
+        }
+        for bag, worn, name, slot, _ in CAMO_FORMS
+    ]
 
 
 def review_reducer(item: EquipmentDefinition) -> EquipmentDefinition:

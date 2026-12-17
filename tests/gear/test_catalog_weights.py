@@ -118,7 +118,23 @@ def test_bundled_forms_have_signed_grams_and_stackable_equipment_is_weightless(m
     assert catalog.items[33716].worn_weight_grams == 0
     assert catalog.items[22941].inventory_weight_grams == 453
     assert catalog.items[25493].worn_weight_grams is None
-    assert sum(item.inventory_form_id is not None for item in catalog.items.values()) == 79
+    assert sum(item.inventory_form_id is not None for item in catalog.items.values()) == 87
+
+
+def test_hunter_camo_worn_stats_and_packed_weight(make_content):
+    from tracker.gear.models import EquipmentBonuses
+
+    items = load_catalog(make_content()).items
+    for top, legs in ((28839, 28842), (28845, 28848), (28851, 28854), (28857, 28860)):
+        assert items[top].bonuses == EquipmentBonuses(
+            defence_stab=10, defence_slash=15, defence_crush=19, defence_ranged=12
+        )
+        assert items[legs].bonuses == EquipmentBonuses(
+            ranged=-7, defence_stab=11, defence_slash=10, defence_crush=10, defence_ranged=10
+        )
+        assert items[top].worn_weight_grams == -3000
+        assert items[legs].worn_weight_grams == -2000
+        assert items[top].inventory_weight_grams == items[legs].inventory_weight_grams == 226
 
 
 def test_legacy_catalog_omits_weight_and_checksum_binds_sidecar(make_content, tmp_path):

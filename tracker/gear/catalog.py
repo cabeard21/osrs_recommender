@@ -86,7 +86,13 @@ from tracker.gear.void_ranged import TRADEABLE as VOID_RANGED_TRADEABLE
 from tracker.gear.void_ranged import apply_review as void_ranged_review
 from tracker.gear.void_ranged import requirement as void_ranged_requirement
 from tracker.gear.weight_catalog import load_weights
-from tracker.gear.weight_reducers import WEIGHT_REDUCER_REVIEW_VERSION, review_reducer
+from tracker.gear.weight_reducers import (
+    CAMO_CAPTURE_SHA256,
+    CAMO_FORMS,
+    WEIGHT_REDUCER_REVIEW_VERSION,
+    camo_rows,
+    review_reducer,
+)
 
 # Reviewed ordinary forms only, not general ownership aliases. The pinned Wiki
 # equipment_aliases.json maps these Soul Wars/Emir's Arena rings to 11773.
@@ -227,6 +233,10 @@ def load_catalog(
         if item.item_id:
             overlays[item.item_id].append(item)
     rows = json.loads(payload)
+    if manifest.get("capture_sha256") == CAMO_CAPTURE_SHA256:
+        supplemental = camo_rows()
+        rows = [*rows, *supplemental]
+        weight_payload += json.dumps((CAMO_FORMS, supplemental), sort_keys=True).encode()
     by_id = {row["id"]: row for row in rows}
     if len(by_id) != len(rows):
         raise ValueError("Duplicate physical equipment ID")

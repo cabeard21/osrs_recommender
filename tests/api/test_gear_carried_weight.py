@@ -125,6 +125,42 @@ def test_purchasable_reducer_uses_inventory_form_in_browser_results(
     assert selected["carried_weight"] == side["carried_weight"]
 
 
+def test_camo_and_spotted_cape_use_worn_weights_together(client, app, session_factory):
+    from datetime import UTC, datetime
+
+    from tracker.db.models import Player, SkillSnapshot
+    from tracker.domain.types import Source
+
+    gear = app.state.gear_service
+    items = gear.equipment_catalog().items
+    gear._equipment = EquipmentCatalog({i: items[i] for i in (4151, 28845, 28848, 10073)})
+    body = scenario(client, session_factory, ids=(4151, 10057, 28848, 10069))
+    with session_factory() as session:
+        session.get(Player, 1).members = True
+        session.add(
+            SkillSnapshot(
+                player_id=1,
+                skill="hunter",
+                level=57,
+                source=Source.RUNELITE,
+                observed_at=datetime.now(UTC),
+            )
+        )
+        session.commit()
+    body.update(
+        expected_snapshot_id=client.get("/ui-api/gear/context").json()["account"]["snapshot_id"],
+        locks={"weapon": 4151, "body": 28845, "legs": 10059, "cape": 10069},
+        objectives=[{"kind": "carried_weight_kg"}],
+    )
+    response = client.post("/ui-api/gear/optimizations", json=body)
+    assert response.status_code == 200, response.text
+    solution = response.json()["result"]["selected_solution"]
+    assert solution["purchases"] == []
+    assert (
+        solution["carried_weight"]["heaviest_kg"] == (items[4151].worn_weight_grams - 7267) / 1000
+    )
+
+
 def test_weight_timeline_replays_full_kit_from_frozen_catalog(client, app, weight_scenario):
     submitted = {
         **weight_scenario,
