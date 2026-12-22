@@ -78,35 +78,9 @@ function readTargetHitpoints(target: CombatTarget, inputs: TargetInputs) {
   return { target: next, errors };
 }
 
-export function normalizeTargetHitpoints(
-  target?: CombatTarget,
-  inputs: TargetInputs = {},
-): CombatTarget | undefined {
-  if (!target) return target;
-  const normalized = readTargetHitpoints(target, inputs);
-  const [error] = Object.values(normalized.errors);
-  if (error) throw new Error(error);
-  return normalized.target;
-}
-
-export function validateTargetFlatArmour(
-  target?: CombatTarget,
-  inputs: TargetInputs = {},
-) {
-  const armour = target?.flat_armour ?? 0;
-  if (
-    (inputs.flat_armour !== undefined && !inputs.flat_armour.trim()) ||
-    !Number.isSafeInteger(armour) ||
-    Math.abs(armour) > 10000
-  )
-    throw new Error(
-      "Target flat armour requires a whole number between -10000 and 10000.",
-    );
-}
-
 export const MIN_TARGET_DEFENCE_BONUS = -100;
 
-export function roleTargetNumber(key: string, value: string, roleName: string) {
+function roleTargetNumber(key: string, value: string, roleName: string) {
   const optional = [
     "ranged_light",
     "ranged_standard",
@@ -126,7 +100,7 @@ export function roleTargetNumber(key: string, value: string, roleName: string) {
   const max =
     key === "size"
       ? 64
-      : key === "weakness_percent"
+      : key === "weakness_percent" || key === "demonbane_vulnerability_percent"
         ? 1000
         : key === "damage_cap"
           ? Number.MAX_SAFE_INTEGER
@@ -141,10 +115,50 @@ export function roleTargetNumber(key: string, value: string, roleName: string) {
       ? `${key.slice(8)} defence bonus`
       : key.replaceAll("_", " ");
     throw new Error(
-      `${roleName.trim() || "Configuration"} target ${label} must be a whole number from ${min} to ${max}.`,
+      `${roleName.trim() ? roleName.trim() + " target" : "Target"} ${label} must be a whole number from ${min} to ${max}.`,
     );
   }
   return number;
+}
+
+const numericFields = [
+  "defence_level",
+  "magic_level",
+  "flat_armour",
+  "damage_cap",
+  "ranged_light",
+  "ranged_standard",
+  "ranged_heavy",
+  "weakness_percent",
+  "demonbane_vulnerability_percent",
+  ...["stab", "slash", "crush", "magic", "ranged"].map(
+    (key) => "bonuses." + key,
+  ),
+];
+
+function readTarget(target: CombatTarget, inputs: TargetInputs, roleName = "") {
+  const hp = readTargetHitpoints(target, inputs);
+  const { errors } = hp;
+  const next: CombatTarget = { ...hp.target, bonuses: { ...target.bonuses } };
+  if (!target.name.trim()) errors.name = "Target name is required.";
+  const tiers = target.traits?.filter((t) => /^vampyre[123]$/.test(t));
+  if (new Set(tiers).size > 1) errors.traits = "Choose only one vampyre tier.";
+  for (const key of numericFields) {
+    const bonus = key.startsWith("bonuses.") ? key.slice(8) : undefined;
+    const current = bonus ? target.bonuses[bonus] : target[key];
+    const raw = inputs[key];
+    if (raw === undefined && current == null) continue;
+    try {
+      const value = roleTargetNumber(key, raw ?? String(current), roleName);
+      if (raw === undefined) continue;
+      if (value === null) delete next[key];
+      else if (bonus) next.bonuses[bonus] = value;
+      else next[key] = value;
+    } catch (error) {
+      errors[key] = (error as Error).message;
+    }
+  }
+  return { target: next, errors };
 }
 
 export function targetFieldErrors(
@@ -152,21 +166,16 @@ export function targetFieldErrors(
   inputs: TargetInputs = {},
   roleName?: string,
 ): Partial<Record<string, string>> {
-  const { errors } = readTargetHitpoints(target, inputs);
-  if (!target.name.trim()) errors.name = "Target name is required.";
-  const armourError = validationMessage(() =>
-    validateTargetFlatArmour(target, inputs),
-  );
-  if (armourError) errors.flat_armour = armourError;
-  if (roleName) {
-    for (const [key, value] of Object.entries(inputs)) {
-      if (key === "hitpoints" || key === "current_hitpoints" || errors[key])
-        continue;
-      const error = validationMessage(() =>
-        roleTargetNumber(key, value, roleName),
-      );
-      if (error) errors[key] = error;
-    }
-  }
-  return errors;
+  return readTarget(target, inputs, roleName).errors;
+}
+
+export function normalizeTarget(
+  target: CombatTarget,
+  inputs: TargetInputs = {},
+  roleName?: string,
+): CombatTarget {
+  const result = readTarget(target, inputs, roleName);
+  const [error] = Object.values(result.errors);
+  if (error) throw new Error(error);
+  return result.target;
 }
