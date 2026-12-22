@@ -132,6 +132,12 @@ export interface CombatTarget {
   size?: number;
   poison_susceptibility?: "susceptible" | "immune" | "unknown";
   venom_susceptibility?: "susceptible" | "immune" | "unknown";
+  ranged_light?: number | null;
+  ranged_standard?: number | null;
+  ranged_heavy?: number | null;
+  damage_cap?: number | null;
+  weakness_element?: "air" | "water" | "earth" | "fire" | null;
+  weakness_percent?: number;
   demonbane_vulnerability_percent?: number;
   hitpoints?: number | null;
   current_hitpoints?: number | null;

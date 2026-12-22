@@ -426,7 +426,8 @@ export function NpcTargetPicker({
                         latestChange.current({
                           combatTarget: {
                             ...target,
-                            weakness_element: event.target.value || null,
+                            weakness_element: (event.target.value ||
+                              null) as CombatTarget["weakness_element"],
                           },
                         })
                       }

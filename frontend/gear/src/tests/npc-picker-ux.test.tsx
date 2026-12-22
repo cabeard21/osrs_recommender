@@ -26,7 +26,7 @@ const detail = {
     defence_level: 7,
     magic_level: 1,
     bonuses: { stab: 4, slash: 6, crush: 8, ranged: 4, magic: 4 },
-    weakness_element: "fire",
+    weakness_element: "fire" as const,
     weakness_percent: 10,
   },
 };

@@ -154,11 +154,19 @@ for new worktrees; from the CLI, `orca worktree create --name NAME --setup run` 
 the configured hook explicitly. Wait for setup to finish before launching Gear.
 
 The hook requires Python 3.12 via `py.exe`, Node 22 or newer, and npm. It creates a
-separate `.venv`, installs the worktree with `.[dev]`, and copies the ignored private
+separate `.venv`, installs the worktree with `.[dev,native-build]`, builds and
+verifies the native extensions, and copies the ignored private
 `config.gear-desktop.yaml` from the original checkout only if the new worktree has
 none. It validates settings without contacting the Pi. It preserves existing config
 and does not copy databases or share virtual environments. To use a different config,
 add `-ConfigSource "C:\private\config.gear-desktop.yaml"` to the hook command.
+
+The hook recognizes the unregistered x64 toolset at
+`D:\VisualStudio_Old\VC\Tools\MSVC\14.39.33519` and Windows SDK
+`10.0.22621.0` under `D:\Windows Kits\10`. It sets compiler paths only for
+the native build. Other installations use setuptools discovery. For a different
+unregistered installation, pass `-MsvcRoot` (versioned toolset directory),
+`-WindowsSdkRoot` and `-SdkVersion`. Use `-DryRun` to check the selected paths.
 
 To preview setup for an existing worktree without modifying files:
 

@@ -3,7 +3,10 @@
 param(
     [string]$WorktreeRoot = (Get-Location).Path,
     [string]$ConfigSource,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [string]$MsvcRoot = 'D:\VisualStudio_Old\VC\Tools\MSVC\14.39.33519',
+    [string]$WindowsSdkRoot = 'D:\Windows Kits\10',
+    [version]$SdkVersion = '10.0.22621.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +38,37 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Install Node.js 22 or newer.' }
 
     Write-Host "[gear-setup] Worktree: $targetRoot"
+    # This desktop has an unregistered x64 toolset that vswhere cannot find.
+    # Keep normal setuptools discovery on other hosts and in developer shells.
+    $explicit = $PSBoundParameters.ContainsKey('MsvcRoot') -or
+        $PSBoundParameters.ContainsKey('WindowsSdkRoot') -or $PSBoundParameters.ContainsKey('SdkVersion')
+    $useLocal = $explicit -or (-not $env:DISTUTILS_USE_SDK -and
+        (Test-Path -LiteralPath $MsvcRoot -PathType Container))
+    if ($useLocal) {
+        $vcBin = Join-Path $MsvcRoot 'bin\Hostx64\x64'
+        $sdkBin = Join-Path $WindowsSdkRoot "bin\$SdkVersion\x64"
+        $headers = Join-Path $WindowsSdkRoot "Include\$SdkVersion"
+        $libs = Join-Path $WindowsSdkRoot "Lib\$SdkVersion"
+        foreach ($file in @(
+            "$vcBin\cl.exe", "$vcBin\link.exe", "$MsvcRoot\include\vector",
+            "$MsvcRoot\lib\x64\libcpmt.lib", "$sdkBin\rc.exe", "$headers\ucrt\stdio.h",
+            "$headers\um\Windows.h", "$libs\ucrt\x64\ucrt.lib", "$libs\um\x64\kernel32.lib"
+        )) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+                if ($explicit) {
+                    throw "Missing native build prerequisite: $file. Check -MsvcRoot, -WindowsSdkRoot and -SdkVersion."
+                }
+                Write-Warning "Skipping incomplete local toolset. Missing: $file"
+                $useLocal = $false
+                break
+            }
+        }
+    }
+    if ($useLocal) {
+        Write-Host "[gear-setup] MSVC: $MsvcRoot; Windows SDK: $WindowsSdkRoot ($SdkVersion)"
+    } else {
+        Write-Host '[gear-setup] Using the standard setuptools compiler environment.'
+    }
     if ($DryRun) {
         Write-Host '[gear-setup] Would create/reuse a local .venv and install this checkout with dev/native-build dependencies and build native release binaries.'
         if ($copyConfig) {
@@ -54,8 +88,19 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'The existing worktree .venv needs Python 3.12 or newer.' }
     & $python -m pip install -e '.[dev,native-build]'
     if ($LASTEXITCODE -ne 0) { throw 'Installing worktree Python dependencies failed.' }
-    & $python -m tools.build_gear_native
-    if ($LASTEXITCODE -ne 0) { throw 'Native build failed. Install MSVC C++ Build Tools, then rerun setup.' }
+    $original = $env:PATH, $env:INCLUDE, $env:LIB, $env:DISTUTILS_USE_SDK
+    try {
+        if ($useLocal) {
+            $env:PATH = "$vcBin;$sdkBin;$env:PATH"
+            $env:INCLUDE = "$MsvcRoot\include;$headers\ucrt;$headers\shared;$headers\um;$headers\winrt"
+            $env:LIB = "$MsvcRoot\lib\x64;$libs\ucrt\x64;$libs\um\x64"
+            $env:DISTUTILS_USE_SDK = '1'
+        }
+        & $python -m tools.build_gear_native
+        if ($LASTEXITCODE -ne 0) { throw 'Native build failed. Check MSVC C++ Build Tools and the Windows SDK.' }
+    } finally {
+        $env:PATH, $env:INCLUDE, $env:LIB, $env:DISTUTILS_USE_SDK = $original
+    }
     & $python -c 'from tracker.gear.native.readiness import require_native; require_native()'
     if ($LASTEXITCODE -ne 0) { throw 'Native release readiness validation failed.' }
     if ($copyConfig) {

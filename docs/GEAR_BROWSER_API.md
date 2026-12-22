@@ -893,6 +893,23 @@ evaluation resolve selections on the server; stale catalog revisions and removed
 keys require explicit reselection rather than silently adopting changed stats.
 Custom targets remain explicit manual snapshots without catalog identity.
 
+In Single and each scored Multi configuration, expand **Use custom target stats**
+to enter a name, Defence, Magic and size. **Target defence details** includes
+stab, slash, crush, magic and general ranged bonuses, light/standard/heavy
+ranged overrides, flat armour, an optional damage cap and one elemental
+weakness with its percentage. Blank ranged overrides inherit general ranged
+defence. An explicit zero replaces it. Above-cap attacks may be unsupported
+because the evaluator does not simulate cap rerolls. **Target hitpoints**
+holds optional base and current HP.
+
+**Monster traits** accepts combinations of `undead`, `demon`, `dragon`, `fiery`,
+`golem`, `leafy` and `rat` plus at most one of `vampyre1`, `vampyre2` or
+`vampyre3` in `traits`. Demonbane effectiveness scales the applicable bonus
+(`demonbane_vulnerability_percent`, 0–1000, default 100). Removing Demon
+resets it to 100. Poison and venom susceptibility remain separate settings.
+Traits affect combat and equipment eligibility. Custom targets do not infer
+NPC-specific quest or Slayer access, immunities or encounter phases from names.
+
 Single and each Multi role use independent selections. Draft storage v3 preserves
 selection identity and effective values, while v1/v2 drafts migrate as manual
 targets without name-based identity inference. Results retain the submitted
