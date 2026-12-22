@@ -37,10 +37,8 @@ import {
   fightDuration,
   integer,
   maxEquipmentActions,
-  normalizeTargetHitpoints,
+  normalizeTarget,
   reservedSupplySlots,
-  roleTargetNumber,
-  validateTargetFlatArmour,
   validationMessage,
 } from "./setupValidation";
 const EMPTY_GROUP_NOUNS = {
@@ -224,7 +222,10 @@ export function normalize(
       )
         throw new Error("Choose valid target poison and venom susceptibility.");
   };
-  validateSusceptibility(draft.combatTarget);
+  // Multi can retain a stale Single snapshot after every role has its own target.
+  const independentTargets =
+    draft.roles.length > 1 && draft.roles.every((r) => r.combatTarget);
+  if (!independentTargets) validateSusceptibility(draft.combatTarget);
   for (const role of draft.roles) {
     validateSusceptibility(role.combatTarget);
     if (
@@ -258,11 +259,6 @@ export function normalize(
     if (role.combatOptionOptimization === false)
       throw new Error("Auto requires combat option optimization.");
   }
-  const globalTarget = normalizeTargetHitpoints(
-    draft.combatTarget,
-    draft.targetInputs,
-  );
-  validateTargetFlatArmour(draft.combatTarget, draft.targetInputs);
   const roles = draft.roles.map((r) => {
     const role = {
       ...structuredClone(r),
@@ -312,27 +308,11 @@ export function normalize(
       delete role.combatOptions;
     }
     if (role.combatTarget) {
-      role.combatTarget = normalizeTargetHitpoints(
+      role.combatTarget = normalizeTarget(
         role.combatTarget,
         role.targetInputs,
-      )!;
-      for (const [key, value] of Object.entries(role.targetInputs ?? {})) {
-        if (key === "hitpoints" || key === "current_hitpoints") continue;
-        const n = roleTargetNumber(key, value, role.name);
-        if (n === null) {
-          delete role.combatTarget[key];
-          continue;
-        }
-        if (key.startsWith("bonuses."))
-          role.combatTarget.bonuses[key.slice(8)] = n;
-        else role.combatTarget[key] = n;
-      }
-      if (
-        !role.combatTarget.name.trim() ||
-        !Number.isSafeInteger(role.combatTarget.defence_level) ||
-        !Number.isSafeInteger(role.combatTarget.magic_level)
-      )
-        throw new Error(`${role.name} target is incomplete.`);
+        role.name,
+      );
     }
     return role;
   });
@@ -392,7 +372,12 @@ export function normalize(
     )
       throw new Error("Conflicting global and role locks.");
   }
-  if (!draft.target.trim() || roles.some((r) => !r.name.trim()))
+  const summaryRole = independentTargets
+    ? roles.find((r) => !r.utility)
+    : undefined;
+  const summaryTarget = summaryRole?.combatTarget;
+  const targetName = summaryTarget?.name ?? draft.target;
+  if (!targetName.trim() || roles.some((r) => !r.name.trim()))
     throw new Error("Target and configuration names are required.");
   if (
     roles.some((r) =>
@@ -499,11 +484,19 @@ export function normalize(
       optimization_mode: draft.optimizationMode ?? "fast",
       roles,
       target: {
-        name: draft.target,
-        selection: draft.targetSelection,
-        defence: integer(draft.defence, "Target defence", 0, 10000),
+        name: targetName,
+        selection: summaryRole
+          ? summaryRole.targetSelection
+          : draft.targetSelection,
+        defence:
+          summaryTarget?.defence_level ??
+          integer(draft.defence, "Target defence", 0, 10000),
         ...(draft.combatTarget
-          ? { definition: structuredClone(globalTarget!) }
+          ? {
+              definition:
+                summaryTarget ??
+                normalizeTarget(draft.combatTarget, draft.targetInputs),
+            }
           : {}),
       },
       budget_gp: integer(parseGp(draft.budget), "Budget", 0, MAX_BUDGET_GP),
