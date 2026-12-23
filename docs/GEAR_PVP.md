@@ -38,6 +38,13 @@ KO assumes one affordable activation, no eating, stat changes, defensive swaps o
 
 ## Combat references and assumptions
 
+Manual casting uses five ticks with a Harmonised Nightmare staff and six with
+Twinflame. Smoke staves and Twinflame boost elemental accuracy and damage by
+10%. Twinflame's Bolt, Blast and Wave follow-up shares the first accuracy roll.
+Protection applies separately to each hit. The full Ahrim set and Amulet of the
+damned grant a 25% chance of 30% extra damage. Manual casts retain the selected
+spell. See [staff effects and autocasting](GEAR_BROWSER_API.md#autocast-staves-and-wands).
+
 - [Player Magic](https://oldschool.runescape.wiki/w/Magic) and [combat styles](https://oldschool.runescape.wiki/w/Combat_Options). Physical defence uses prayer-adjusted Defence plus stance and eight. Magic defence adds separately floored 70% Magic and 30% Defence after stat prayers, then stance and eight. Multiply by 64 plus the matching equipment defence. All ranged attacks use one ranged roll. Opponent equipment contributes static bonuses.
 - [Combat roll implementation reference](https://github.com/weirdgloop/osrs-dps-calc/blob/main/src/lib/PlayerVsNPCCalc.ts). Manual magic accuracy uses prayer-adjusted Magic plus nine, powered Accurate adds two more. Physical attacks use the matching accuracy level plus eight and stance. [Successful hits](https://oldschool.runescape.wiki/w/Successful_hit) roll uniformly from zero through max hit with accurate zeros raised to one. The model applies [40% protection](https://oldschool.runescape.wiki/w/Protection_Prayers) to each matching hitsplat by flooring the remaining 60%.
 - [Ice ancient sceptre](https://oldschool.runescape.wiki/w/Ice_ancient_sceptre) gives a 10% roll bonus against an eligible target. [Protect from Magic](https://oldschool.runescape.wiki/w/Protect_from_Magic) reduces damage without lowering freeze accuracy. Freeze is an eligible cast's hit probability. Independent eligible attempts at probability p take 1/p casts on average and yield 1 − (1 − p)² success within two tries.

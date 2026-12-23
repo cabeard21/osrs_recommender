@@ -30,6 +30,7 @@ cdef class ScoringContext:
     cdef int[::1] offsets, lengths, fixed_roles, role_styles
     cdef long long[::1] options
     cdef int[::1] amulet_mask, amulet_bonus, tome_element, bolt_family, reviewed_crossbow, zaryte, hopper_shield
+    cdef int[::1] ahrim_piece, ancient_spell, smoke_poison, twin_hit
     cdef int[::1] spell_element, searing, ranged_level, diary, target_hp, target_traits
     cdef int[::1] slayer_bonus, slayer_staff, on_slayer_task, magic_dart, magic_level
     cdef int[::1] salve_bonus

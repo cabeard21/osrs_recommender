@@ -211,3 +211,44 @@ it("shows ranged ammunition and cape in full setup cost rows", () => {
   expect(screen.getByText(/Ammunition: Rune arrow/)).toBeVisible();
   expect(screen.getByText(/Cape: Ava's accumulator/)).toBeVisible();
 });
+it("separates expected rune savings from unlimited supply", () => {
+  render(
+    <RunningCostFrontier
+      selected={{
+        ...solution,
+        running_cost: {
+          ...cost,
+          resources: [
+            {
+              ...cost.resources[0],
+              item_id: 560,
+              name: "Death rune",
+              required_quantity: 1,
+              supplied_quantity: 1 / 7,
+              consumed_quantity: 6 / 7,
+              supplied_by: "Staff of the Dead",
+              unit_price_gp: 130,
+            },
+            {
+              ...cost.resources[0],
+              item_id: 554,
+              name: "Fire rune",
+              supplied_by: "Tome of fire",
+            },
+          ],
+        },
+      }}
+      selectedId="best-found"
+      onSelect={() => {}}
+      itemName={String}
+    />,
+  );
+  expect(screen.getByText(/Death rune/)).toHaveTextContent(
+    "14.29% expected savings from Staff of the Dead",
+  );
+  expect(screen.getByText(/Death rune/)).toHaveTextContent(
+    "0.8571 consumed per attack",
+  );
+  expect(screen.getByText(/Air rune/)).toHaveTextContent("unlimited");
+  expect(screen.getByText(/Fire rune/)).not.toHaveTextContent("unlimited");
+});

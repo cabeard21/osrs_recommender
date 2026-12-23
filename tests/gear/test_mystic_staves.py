@@ -79,4 +79,4 @@ def test_owned_mystic_staff_can_be_selected_with_enchanted_robes(reviewed, item_
 
 def test_unreviewed_special_staff_remains_blocked(reviewed):
     _, catalog = reviewed
-    assert catalog.items[12000].unsupported_effects  # Smoke damage/accuracy needs its own model.
+    assert catalog.items[22647].unsupported_effects  # Deadman mode is a separate ruleset.

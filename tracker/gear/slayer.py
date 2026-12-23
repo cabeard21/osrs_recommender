@@ -13,8 +13,10 @@ import json
 from types import MappingProxyType
 from typing import Any
 
+from tracker.gear.staff_reviews import DEAD_STAVES
+
 MODEL_VERSION = "slayer-task-v1"
-MAGIC_DART_STAVES = frozenset({4170, 21255})
+MAGIC_DART_STAVES = frozenset({4170, 21255}) | DEAD_STAVES
 FORMS = MappingProxyType(
     {
         4170: ("Slayer's staff", "weapon"),

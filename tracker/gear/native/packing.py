@@ -9,7 +9,7 @@ from types import MappingProxyType
 from typing import Any
 
 from tracker.gear.bolts_catalog import CROSSBOWS
-from tracker.gear.combat import ELEMENTAL_SPELLS
+from tracker.gear.combat import ANCIENT_SPELLS, ELEMENTAL_SPELLS
 from tracker.gear.combat_options import CombatOption, ancient_spell_problem
 from tracker.gear.compact_states import SLOT_NAMES
 from tracker.gear.demonbane import SPELLS as DEMONBANE_SPELLS
@@ -20,11 +20,22 @@ from tracker.gear.models import CombatTarget, EquipmentBonuses, EquipmentDefinit
 from tracker.gear.prayers import effects
 from tracker.gear.prepared_combat import PreparedCombat
 from tracker.gear.revenant import passive_applies
+from tracker.gear.staff_reviews import (
+    AHRIM_HOODS,
+    AHRIM_SKIRTS,
+    AHRIM_STAVES,
+    AHRIM_TOPS,
+    DAMNED_AMULETS,
+    TWINFLAME,
+)
+from tracker.gear.staff_selection import substituted_spell
+from tracker.gear.status_damage import smoke_severity
 from tracker.gear.vampyre_combat import resolve as resolve_vampyre
 from tracker.gear.vampyre_combat import target_tier
 from tracker.gear.vampyres import EFARITAYS_AID, SILVER_BOLTS, SILVER_POISON_SEVERITY
 from tracker.gear.void_ranged import ELITE_ROBES, ELITE_TOPS, RANGER_HELMS, VOID_GLOVES
 
+AHRIM_SET = AHRIM_HOODS | AHRIM_SKIRTS | AHRIM_TOPS | AHRIM_STAVES | DAMNED_AMULETS
 BONUS_FIELDS = tuple(EquipmentBonuses.model_fields)
 STYLE_CODES = {"stab": 0, "slash": 1, "crush": 2, "ranged": 3, "magic": 4, "special": 5}
 PRIORITIES = {
@@ -191,6 +202,22 @@ def _legal(weapon: Any, role: Any, levels: Any, snapshot: Any = None) -> bool:
                     prepare_equipment([weapon, ammo]), configured, levels
                 ).supported
         return False
+    if role.style == "magic" and role.powered_attack is None:
+        if substituted_spell(weapon, role.spell, role.target, levels):
+            return False
+        if weapon and weapon.id in AHRIM_STAVES and role.spell in ANCIENT_SPELLS:
+            # Packing verifies the spell with a legal scaffold. The native loop
+            # checks every actual armour and amulet slot independently.
+            gear = [weapon] + [
+                EquipmentDefinition(id=min(forms), name="Ahrim scaffold", slot=slot)
+                for forms, slot in (
+                    (AHRIM_HOODS, "head"),
+                    (AHRIM_TOPS, "body"),
+                    (AHRIM_SKIRTS, "legs"),
+                    (DAMNED_AMULETS, "neck"),
+                )
+            ]
+            return evaluate_prepared_score(prepare_equipment(gear), configured, levels).supported
     checked = weapon.model_copy(update={"ammo_for": ()}) if weapon else None
     return evaluate_prepared_score(
         prepare_equipment([checked] if checked else []), configured, levels
@@ -379,6 +406,9 @@ def pack(search: Any) -> dict[str, Any]:
             "target_traits",
             "on_slayer_task",
             "wilderness_weapon",
+            "ancient_spell",
+            "smoke_poison",
+            "twin_hit",
             "magic_dart",
             "target_leafy",
             "target_poisonable",
@@ -463,6 +493,19 @@ def pack(search: Any) -> dict[str, Any]:
                         configured.spell.split("_")[0].replace("wind", "air") if standard else None
                     )
                     metadata = {
+                        "ancient_spell": int(
+                            configured.spell in ANCIENT_SPELLS
+                            and configured.powered_attack is None
+                            and configured.style == "magic"
+                        ),
+                        "smoke_poison": (smoke_severity(weapon_id, configured.spell) or 0)
+                        if configured.style == "magic" and configured.powered_attack is None
+                        else 0,
+                        "twin_hit": int(
+                            standard
+                            and weapon_id == TWINFLAME
+                            and configured.spell.endswith(("_bolt", "_blast", "_wave"))
+                        ),
                         "spell_element": ELEMENT_CODES.get(element or "", 0),
                         "searing": int(configured.fire_tome_pages == "searing"),
                         "on_slayer_task": int(getattr(configured, "on_slayer_task", False)),
@@ -597,6 +640,10 @@ def pack(search: Any) -> dict[str, Any]:
         "halberd": array("i", [int(i in HALBERD_IDS) for i in dense_ids]),
         "vampyre_rules": vampyre_rules,
         "silver_bolts": array("i", (int(i in SILVER_BOLTS) for i in dense_ids)),
+        "ahrim_piece": array(
+            "i",
+            (int(i in AHRIM_SET) for i in dense_ids),
+        ),
         "silver_poison": array("i", (SILVER_POISON_SEVERITY.get(i, 0) for i in dense_ids)),
         "efaritay": array("i", (int(i == EFARITAYS_AID) for i in dense_ids)),
         "serpentine": array("i", [int(i in SERPENTINE_HEADS) for i in dense_ids]),

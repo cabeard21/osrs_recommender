@@ -14,6 +14,7 @@ from tracker.gear.combat import evaluate_loadout
 from tracker.gear.compact_states import EquipmentState
 from tracker.gear.facts import equipment_fact, hypothetical_snapshot
 from tracker.gear.models import CombatPerformance, EquipmentDefinition
+from tracker.gear.staff_selection import EXACT_FORMS
 from tracker.gear.support import project_catalog
 from tracker.gear.vampyre_targets import PROFILES as VAMPYRES
 from tracker.gear.vampyre_targets import validate_access as validate_vampyre_access
@@ -206,6 +207,8 @@ def item_problems(item_id: int, fact: Mapping[str, Any], request: Any) -> tuple[
         return (f"Physical item {item_id} is not observed owned.",)
     if item_id in request.assumed_item_ids:
         return ()
+    if item_id in EXACT_FORMS:
+        return (f"Physical form {item_id} requires ownership or an explicit item assumption.",)
     if getattr(request, "include_untradeables", False) and fact["acquisition"] == "untradeable":
         prerequisite = fact.get("acquisition_requirement")
         if prerequisite and prerequisite["status"] != "satisfied":

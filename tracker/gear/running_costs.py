@@ -24,13 +24,30 @@ from tracker.gear.ranged_resources import THROWN_IDS
 from tracker.gear.revenant import ETHER_ID
 from tracker.gear.revenant import FORMS as REVENANT_FORMS
 from tracker.gear.reviewed_attacks import TORAG_USABLE_IDS
+from tracker.gear.staff_reviews import (
+    AHRIM_HOODS,
+    AHRIM_SKIRTS,
+    AHRIM_STAVES,
+    AHRIM_TOPS,
+    DAMNED_AMULETS,
+    DEAD_STAVES,
+    TWINFLAME,
+)
 from tracker.gear.tomes import ASSUMPTION as TOME_ASSUMPTION
 from tracker.gear.tomes import MARKET_FORMS as TOME_MARKET_FORMS
 from tracker.gear.void_ranged import BLOOD_MOON_ARMOUR
 
-COST_MODEL_VERSION = "ordinary-resource-cost-v11-vampyres"
+COST_MODEL_VERSION = "ordinary-resource-cost-v12-staves"
 UNPRICED_REPAIRS = MappingProxyType(
     {
+        **dict.fromkeys(
+            AHRIM_STAVES | AHRIM_HOODS | AHRIM_TOPS | AHRIM_SKIRTS,
+            "Ahrim's equipment degradation and repair costs have not been reviewed.",
+        ),
+        **dict.fromkeys(
+            DAMNED_AMULETS,
+            "Amulet of the damned degradation and replacement costs have not been reviewed.",
+        ),
         **dict.fromkeys(
             TORAG_USABLE_IDS, "Torag's hammers degradation and repair costs have not been reviewed."
         ),
@@ -115,17 +132,21 @@ SPELL_RECIPES = MappingProxyType(
 STAFF_RUNES = MappingProxyType(
     {
         **{item: frozenset({556}) for item in (1381, 1397, 1405)},
-        **{item: frozenset({555}) for item in (1383, 1395, 1403)},
+        **{item: frozenset({555}) for item in (1383, 1395, 1403, 21006)},
         **{item: frozenset({557}) for item in (1385, 1399, 1407)},
         **{item: frozenset({554}) for item in (1387, 1393, 1401)},
-        **{item: frozenset({557, 554}) for item in (3053, 3054)},
+        **{item: frozenset({557, 554}) for item in (3053, 3054, 21198, 21200)},
         **{item: frozenset({557, 555}) for item in (6562, 6563)},
-        **{item: frozenset({555, 554}) for item in (11787, 11789)},
+        **{item: frozenset({555, 554}) for item in (11787, 11789, 12795, 12796, TWINFLAME)},
         **{item: frozenset({556, 554}) for item in (11998, 12000)},
         **{item: frozenset({556, 555}) for item in (20730, 20733)},
         **{item: frozenset({556, 557}) for item in (20736, 20739)},
     }
 )
+# Expected savings on offensive casts. Never reduce guaranteed Wilderness supplies.
+# https://oldschool.runescape.wiki/w/Kodai_wand
+# https://oldschool.runescape.wiki/w/Staff_of_the_dead
+RUNE_SAVE_CHANCE = MappingProxyType({21006: 0.15, **dict.fromkeys(DEAD_STAVES, 1 / 7)})
 # Exact ordinary charged forms only. This metadata does not certify damage support.
 # https://oldschool.runescape.wiki/w/Trident_of_the_seas
 # https://oldschool.runescape.wiki/w/Trident_of_the_swamp
@@ -156,7 +177,7 @@ def resource_item_ids() -> frozenset[int]:
         | MARKET_FORMS
         | {ETHER_ID, *(form.uncharged_id for form in REVENANT_FORMS.values())}
         | TOME_MARKET_FORMS
-        | frozenset({4170, 21257, 4207, 12929, 12934})
+        | frozenset({4170, 21257, 4207, 12902, 12929, 12934})
         | frozenset(_RUNES)
         | frozenset(
             i for staff in STAFFS for recipe in staff.recipes for i, _ in recipe if i != 995
@@ -254,6 +275,7 @@ def evaluate_running_cost(
         or demonbane_cost
         or (vampyre_target and ring is not None and ring.id == EFARITAYS_AID)
         or (weapon is not None and weapon.id in REVENANT_FORMS)
+        or (weapon is not None and weapon.id in RUNE_SAVE_CHANCE)
         or any(i.id in {23987, 12931} for i in equipment.values())
     ):
         prepared = evaluator(price_records, now).prepare(

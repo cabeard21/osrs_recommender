@@ -15,8 +15,12 @@ from tracker.domain.types import Container, QuestStatus, SkillState, Source
 from tracker.estimation.prices import PriceRecord, resolve_price
 from tracker.gear.powered import MARKET_FORMS, REVIEWS, review
 from tracker.gear.ranged_resources import CONSUMABLE_WEAPON_IDS
-from tracker.gear.revenant import FORMS as REVENANT_FORMS
-from tracker.gear.revenant_acquisition import form_preparation, market_form, preferred_sources
+from tracker.gear.revenant_acquisition import (
+    COPY_MARKETS,
+    form_preparation,
+    market_form,
+    preferred_sources,
+)
 from tracker.gear.salve import FORMS as SALVE_FORMS
 from tracker.gear.salve import acquisition_requirement
 from tracker.gear.tomes import ASSUMPTION as TOME_ASSUMPTION
@@ -139,7 +143,7 @@ def equipment_fact(
             "activation_reserve": [],
             "message": f"Equipping {item.name} changes inventory ID {bag_id} to worn ID {item.id}.",
         }
-    elif item.id in REVENANT_FORMS:
+    elif item.id in COPY_MARKETS:
         market_id = market_form(item.id, content, prices, now, excluded_item_ids)
         source_id = None
         for candidate in preferred_sources(item.id):

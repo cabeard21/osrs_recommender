@@ -20,6 +20,8 @@ from tracker.gear.prayers import PrayerEffects
 from tracker.gear.ranged_resources import HUNTER_SPEAR
 from tracker.gear.scoring import prepare_equipment
 from tracker.gear.slayer import MAGIC_DART_STAVES, dart_base
+from tracker.gear.staff_combat import ahrim_set, twinflame_double
+from tracker.gear.staff_reviews import ICE_SCEPTRES, SMOKE_STAVES, TWINFLAME
 
 if TYPE_CHECKING:
     from tracker.gear.pvp_targets import ResolvedTarget
@@ -148,6 +150,31 @@ def _weapon_action(
     return Attack(name, stance, max(1, ticks), cost, tuple(map(outcome, targets)))
 
 
+@lru_cache(maxsize=4096)
+def _staff_damage(
+    chance: float, high: int, protected: bool, twin: bool, ahrim: bool
+) -> tuple[float, ...]:
+    """One accuracy roll, with protection applied separately to correlated splats."""
+    if not (twin or ahrim):
+        return _damage(chance, 0, high, protected, False)
+
+    def mitigate(value: int) -> int:
+        return value * 3 // 5 if protected else value
+
+    def damage(raw: int) -> int:
+        hit = max(1, raw)
+        return mitigate(hit) + (mitigate(hit * 2 // 5) if twin else 0)
+
+    distribution = [0.0] * (1 + damage(high * 13 // 10 if ahrim else high))
+    distribution[0] = 1 - chance
+    mass = chance / (high + 1)
+    for raw in range(high + 1):
+        distribution[damage(raw)] += mass * (0.75 if ahrim else 1)
+        if ahrim:
+            distribution[damage(raw * 13 // 10)] += mass * 0.25
+    return tuple(distribution)
+
+
 def _magic(
     gear: Gear,
     level: int,
@@ -160,9 +187,10 @@ def _magic(
     shield = gear.get("shield")
     b = bonuses(gear)
     manual = (level * p.magic_accuracy // 100 + 9) * (b.magic + 64)
-    ice = manual * 11 // 10 if weapon and weapon.id in (28242, 28262, 28474) else manual
+    ice = manual * 11 // 10 if weapon and weapon.id in ICE_SCEPTRES else manual
     roll = manual
-    ticks = 5
+    # Harmonised's speedup applies only to autocasting. Twinflame is always six ticks.
+    ticks = 6 if weapon and weapon.id == TWINFLAME else 5
     extra_damage = 0
     if spell == "powered":
         if (
@@ -191,6 +219,9 @@ def _magic(
             if name.endswith("_" + tier) and req <= level
         )
         base += applied_spell_bonus(gear.get("neck"), spell)
+        if weapon and weapon.id in SMOKE_STAVES:
+            roll = roll * 11 // 10
+            extra_damage = 10
     else:
         return ()
     high = int(base * (100 + b.magic_damage + p.magic_damage + extra_damage) // 100)
@@ -205,11 +236,14 @@ def _magic(
         and (spell in ANCIENT_SPELLS or spell == "powered")
     )
 
+    twin = weapon is not None and weapon.id == TWINFLAME and twinflame_double(spell)
+    ahrim = ahrim_set(item.id for item in gear.values())
+
     def outcome(target: ResolvedTarget) -> Outcome:
         chance = accuracy_probability(roll, target.rolls["magic"])
         frozen = accuracy_probability(ice, target.rolls["magic"]) if eligible else 0.0
         return Outcome(
-            chance, frozen, _damage(chance, 0, high, target.protection == "magic", False)
+            chance, frozen, _staff_damage(chance, high, target.protection == "magic", twin, ahrim)
         )
 
     return (

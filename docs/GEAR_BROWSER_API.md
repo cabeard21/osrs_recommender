@@ -279,13 +279,43 @@ The snapshot does not track which spellbook is active at the moment of attack.
 Rune holdings, ammunition quantities, and powered-staff charges are reported
 separately as unknown when the required data is unavailable.
 
-Magic weapon autocast requires reviewed `spell_compatibility` metadata. Powered
-attacks additionally require a reviewed attack name, fixed base maximum hit, and
-stance list. Current real catalog weapons do not supply these magic fields, so
-magic weapon autocast and powered attacks remain unsupported until reviewed
-metadata and level-scaling formulas are added. Unarmed standard casting is
-available when its account requirements are observed. Special attacks are outside
-this ordinary-attack model.
+### Autocast staves and wands
+
+Each physical weapon has reviewed [autocast](https://oldschool.runescape.wiki/w/Autocast)
+options in `spell_compatibility`. The account, target and complete loadout
+determine which options are legal. A weapon that supports one Standard spell
+may have restrictions on others. Powered attacks use the separate built-in
+attack model. Unarmed Standard casting remains available to eligible accounts.
+
+The selected `combat_option.spell` identifies the actual cast. The optional
+`performance.staff_effect` object identifies the weapon by `item_id` and
+reports `cast_ticks` (0.6 seconds each), `accuracy_percent`, `damage_percent`,
+`secondary_hit_percent`, `proc_chance` (0 to 1) and `proc_damage_percent`.
+The returned damage and accuracy already include the reported effects.
+Older results may omit this object.
+
+| Equipment | Behavior |
+| --- | --- |
+| Smoke battlestaff and Mystic smoke staff | Standard casts gain 10% accuracy and damage. Both supply air and fire. |
+| [Twinflame](https://oldschool.runescape.wiki/w/Twinflame_staff) | Same Standard bonuses, fire and water supply, six ticks. Bolt, Blast and Wave add a delayed hit of 40% of the first roll rounded down, at no additional rune cost. |
+| [Harmonised Nightmare](https://oldschool.runescape.wiki/w/Harmonised_Nightmare_staff) | Four-tick Standard autocasts. The other Nightmare variants can also autocast Ancient spells at ordinary speed. |
+| [Ahrim's staff](https://oldschool.runescape.wiki/w/Ahrim%27s_staff) | The full wearable set with Amulet of the damned enables Ancient autocast and gives a 25% chance of dealing 30% extra damage. |
+| Ancient sceptres | Enhanced Smoke spell poison depends on susceptibility. The Ancient spell effect bonus does not grant additional direct damage. |
+| [Toxic staff of the dead](https://oldschool.runescape.wiki/w/Toxic_staff_of_the_dead) | Charged and uncharged forms differ in accuracy, venom capability and scale consumption. |
+
+Twinflame assumes sufficient runes and checks the effective Magic level for
+the target's weakness within the selected tier. Filters apply to the resulting
+spell. An excluded spell cannot enter through another element. The optimizer
+models sustained single-target attacks, excluding special attacks, healing,
+area damage and freeze duration.
+
+The resource breakdown distinguishes unlimited elemental supply from
+fractional expected savings on remaining runes. [Kodai](https://oldschool.runescape.wiki/w/Kodai_wand)
+supplies water and saves 15% of casts. The [Staff of the dead](https://oldschool.runescape.wiki/w/Staff_of_the_Dead)
+family saves one cast in seven on average. Wilderness packing still reserves
+the full unsupplied rune requirement. Unknown repair costs leave running cost
+unavailable. Untradeable upgrades require ownership or a planning assumption.
+The purchase list does not assemble weapons from multiple GE purchases.
 
 ## Automatic discipline selection
 

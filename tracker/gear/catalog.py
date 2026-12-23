@@ -13,6 +13,7 @@ from typing import Any
 
 from tracker.content.loader import Content
 from tracker.content.requirements import AllOf, MembersLeaf, SkillLeaf
+from tracker.gear import staff_reviews
 from tracker.gear.bolts_catalog import REQUIREMENTS as BOLT_REQUIREMENTS
 from tracker.gear.bolts_catalog import REVISION as BOLT_REVISION
 from tracker.gear.bolts_catalog import TRADEABLE as BOLT_TRADEABLE
@@ -152,10 +153,13 @@ REVIEWED_STANDARD_STAVES = (
         }
     )
     | VAMPYRE_STAVES
+    | staff_reviews.STANDARD_STAVES
+    | IBAN_STAVES
 )
-# Exact ordinary Ancient autocast review; no blessing of special staff effects.
-# https://oldschool.runescape.wiki/w/Ancient_staff
-REVIEWED_ANCIENT_STAVES = frozenset({4675, 27785, 27788, 27676, 27679, 30070})
+REVIEWED_ANCIENT_STAVES = (
+    frozenset({4675, 27785, 27788, 27676, 27679, 30070}) | staff_reviews.ANCIENT_STAVES
+)
+HIGH_TIER_ONLY = frozenset({4170, 21255}) | staff_reviews.VOID_MACES
 REVIEWED_POWERED_TRADEABLE = frozenset(
     {28585, 11905, 11908, 12900, 22481, 22552, 27662, 31115, 27277, 22290, 22294}
 )
@@ -168,9 +172,10 @@ def _reviewed_spells(item_id: int) -> tuple[str, ...]:
         + (tuple(DEMONBANE_SPELLS) if item_id in DEMONBANE_STAVES else ())
         + (tuple(ELEMENTAL_SPELLS) if item_id == 29594 else ())
         + (("iban_blast",) if item_id in IBAN_STAVES else ())
+        + (("magic_dart",) if item_id in MAGIC_DART_STAVES else ())
         + (
-            ("magic_dart", *(s for s in ELEMENTAL_SPELLS if s.endswith(("_wave", "_surge"))))
-            if item_id in MAGIC_DART_STAVES
+            tuple(s for s in ELEMENTAL_SPELLS if s.endswith(("_wave", "_surge")))
+            if item_id in HIGH_TIER_ONLY
             else ()
         )
     )
@@ -294,6 +299,7 @@ def load_catalog(
         row = golembane_review(row)
         row = vampyre_review(row)
         row = void_ranged_review(row)
+        row = staff_reviews.apply_review(row)
         if row["id"] == 12931:
             if row["slot"] != "head" or row["name"] != "Serpentine helm":
                 raise ValueError("Reviewed serpentine physical form changed")
@@ -387,6 +393,9 @@ def load_catalog(
             requirement = vampyre_requirement(row["id"])
         if row["id"] in VOID_RANGED_FORMS:
             requirement = void_ranged_requirement(row["id"])
+        staff_form = staff_reviews.FORMS.get(row["id"])
+        if staff_form is not None:
+            requirement = staff_reviews.requirement(row["id"])
         acquisition = {item.acquisition for item in entries}
         definition = EquipmentDefinition.model_validate(
             {
@@ -398,6 +407,7 @@ def load_catalog(
                 "requires": requirement,
                 "requirements_complete": bool(
                     entries
+                    or staff_form is not None
                     or row["id"] in VAMPYRE_FORMS
                     or row["id"] in VOID_RANGED_FORMS
                     or row["id"] in DRAGONBANE_FORMS
@@ -417,7 +427,9 @@ def load_catalog(
                 )
                 and not any(i.gate_unknown for i in entries),
                 "tradeable": (
-                    False
+                    staff_form.tradeable
+                    if staff_form is not None
+                    else False
                     if row["id"] in {12931, COLOSSAL_BLADE} or row["id"] in SALVE_FORMS
                     else row["id"] in DRAGONBANE_TRADEABLE
                     if row["id"] in DRAGONBANE_FORMS
@@ -467,7 +479,12 @@ def load_catalog(
     reviewed_spells = json.dumps(
         {
             str(item_id): list(_reviewed_spells(item_id))
-            for item_id in sorted(REVIEWED_STANDARD_STAVES | REVIEWED_ANCIENT_STAVES | IBAN_STAVES)
+            for item_id in sorted(
+                REVIEWED_STANDARD_STAVES
+                | REVIEWED_ANCIENT_STAVES
+                | HIGH_TIER_ONLY
+                | DEMONBANE_STAVES
+            )
         },
         sort_keys=True,
     ).encode("utf-8")
@@ -480,6 +497,7 @@ def load_catalog(
             + source_payload
             + community_payload
             + reviewed_spells
+            + staff_reviews.REVISION
             + equivalent_reviews
             + POWERED_REVISION
             + REVENANT_REVISION
@@ -509,6 +527,7 @@ def load_catalog(
             + weight_payload
             + WEIGHT_REDUCER_REVIEW_VERSION.encode()
             + reviewed_spells
+            + staff_reviews.REVISION
             + equivalent_reviews
             + POWERED_REVISION
             + REVENANT_REVISION

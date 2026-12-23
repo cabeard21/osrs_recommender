@@ -11,6 +11,8 @@ import json
 from types import MappingProxyType
 from typing import Any
 
+from tracker.gear.staff_reviews import ARCEUUS_STAVES
+
 MODEL_VERSION = "demonbane-v1"
 FORMS = MappingProxyType(
     {
@@ -32,7 +34,7 @@ WEAPON_BONUSES = MappingProxyType(
 SPELLS = MappingProxyType(
     {"inferior_demonbane": (44, 16), "superior_demonbane": (62, 23), "dark_demonbane": (82, 30)}
 )
-AUTOCAST_STAVES = frozenset({4170, 21255, 29594, 6914, 21006, 4710})
+AUTOCAST_STAVES = frozenset({4170, 21255, 29594}) | ARCEUUS_STAVES
 REQUIREMENTS = MappingProxyType(
     {
         i: MappingProxyType(gates)

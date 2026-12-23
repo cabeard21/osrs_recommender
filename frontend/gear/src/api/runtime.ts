@@ -70,6 +70,26 @@ export function performanceMetrics(value: CombatPerformance): Metrics {
     )
       throw new Error("Invalid status damage metadata");
   }
+  if (value.staff_effect != null) {
+    const staff = value.staff_effect;
+    if (
+      !Number.isSafeInteger(staff.item_id) ||
+      staff.item_id <= 0 ||
+      ![4, 5, 6].includes(staff.cast_ticks) ||
+      Math.abs(staff.cast_ticks * 0.6 - value.attack_interval!) > 1e-8 ||
+      !Number.isFinite(staff.proc_chance) ||
+      staff.proc_chance < 0 ||
+      staff.proc_chance > 1 ||
+      staff.proc_chance > 0 !== staff.proc_damage_percent > 0 ||
+      ![
+        staff.accuracy_percent,
+        staff.damage_percent,
+        staff.secondary_hit_percent,
+        staff.proc_damage_percent,
+      ].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 100)
+    )
+      throw new Error("Invalid staff effect metadata");
+  }
   if (value.tome_bonus != null) {
     const t = value.tome_bonus;
     if (

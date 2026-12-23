@@ -7,13 +7,14 @@ from types import MappingProxyType
 from typing import Any
 
 from tracker.gear.evaluation import purchases, unowned_untradeables
-from tracker.gear.revenant import FORMS
-from tracker.gear.revenant_acquisition import copies_available, joint_sources, preferred_sources
-
-_FAMILIES = tuple(
-    frozenset(preferred_sources(base))
-    for base in sorted({form.market_id for form in FORMS.values()})
+from tracker.gear.revenant_acquisition import (
+    COPY_MARKETS,
+    copies_available,
+    joint_sources,
+    preferred_sources,
 )
+
+_FAMILIES = tuple(frozenset(preferred_sources(base)) for base in sorted(set(COPY_MARKETS.values())))
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,7 +55,7 @@ class AcquisitionFacts:
         )
 
     def ready_copy_adjustment(self, ids: frozenset[int]) -> int | None:
-        if not self.revenant_adjustments or len(FORMS.keys() & ids) < 2:
+        if not self.revenant_adjustments or len(COPY_MARKETS.keys() & ids) < 2:
             return 0
         total = 0
         for family in _FAMILIES:

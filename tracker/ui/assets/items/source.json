@@ -6255,6 +6255,421 @@
       "source": "https://static.runelite.net/cache/item/icon/28860.png",
       "retrieved_on": "2026-12-17",
       "sha256": "ed78fdb258316001bc8e7ad19e9e929499ed55460599431613f397e7729f194b"
+    },
+    "1379": {
+      "source": "https://static.runelite.net/cache/item/icon/1379.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "bc3ab1ec75a2e352b5d1d45fc62cb8437b330de14cc0d3ef176b44ada07b029f"
+    },
+    "1383": {
+      "source": "https://static.runelite.net/cache/item/icon/1383.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "1c45d15cccf7abbd971c3336e5c9f47c2e7db7ceab91ec28463483ca2951e53b"
+    },
+    "1385": {
+      "source": "https://static.runelite.net/cache/item/icon/1385.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "776ad71080bbfec7cc8f9fb2ec4d1ca38bd0dd8dd7d3306fd4d0a8f99705ef90"
+    },
+    "1389": {
+      "source": "https://static.runelite.net/cache/item/icon/1389.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "3f8ac5f9260c874d2493349f61536bca16637b28a83f8ac54c1db07d0cf69082"
+    },
+    "1391": {
+      "source": "https://static.runelite.net/cache/item/icon/1391.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "262d449ebeecdfe454a18071b2ba0a91947c1a0f3aca92e3a1b0a45b83c8d9de"
+    },
+    "1393": {
+      "source": "https://static.runelite.net/cache/item/icon/1393.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "42843960701c893f0841abcd1dd3bf70556b92a0dec5cf0698e1f2099c08f87e"
+    },
+    "1395": {
+      "source": "https://static.runelite.net/cache/item/icon/1395.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "1c45d15cccf7abbd971c3336e5c9f47c2e7db7ceab91ec28463483ca2951e53b"
+    },
+    "1397": {
+      "source": "https://static.runelite.net/cache/item/icon/1397.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "33450b2fdffbb679d6eb20786f6faabc1a673251e7a0141c0144dc6777134b0c"
+    },
+    "1399": {
+      "source": "https://static.runelite.net/cache/item/icon/1399.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "776ad71080bbfec7cc8f9fb2ec4d1ca38bd0dd8dd7d3306fd4d0a8f99705ef90"
+    },
+    "2415": {
+      "source": "https://static.runelite.net/cache/item/icon/2415.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "1ed819d966cab26fe7010a784f68a3e774c6774fe34e47e6a8c390fced9dd13d"
+    },
+    "2416": {
+      "source": "https://static.runelite.net/cache/item/icon/2416.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "01c5fa5702ccee43e8200be0168bc654da893203ea9edaf173208b8be06b1ab4"
+    },
+    "2417": {
+      "source": "https://static.runelite.net/cache/item/icon/2417.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "ea41425841ed58652988a8fce0cc561c0d5595ae64586c0a9d665253bfceed6e"
+    },
+    "3053": {
+      "source": "https://static.runelite.net/cache/item/icon/3053.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "9f91e8c99978f744f2e1ba053d2122d801f6c3e317562db00b85cc3e7b15cb11"
+    },
+    "3054": {
+      "source": "https://static.runelite.net/cache/item/icon/3054.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "9f91e8c99978f744f2e1ba053d2122d801f6c3e317562db00b85cc3e7b15cb11"
+    },
+    "4710": {
+      "source": "https://static.runelite.net/cache/item/icon/4710.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "50fc9ac5c6eec1ae93fafb763595011b262800c823c7f84e6a2d27a61791aae1"
+    },
+    "4856": {
+      "source": "https://static.runelite.net/cache/item/icon/4856.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "29eccaff3b708ca47e2094a338a9543a78a0a246be056dac4f1dde2a0a7e8715"
+    },
+    "4857": {
+      "source": "https://static.runelite.net/cache/item/icon/4857.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "29eccaff3b708ca47e2094a338a9543a78a0a246be056dac4f1dde2a0a7e8715"
+    },
+    "4858": {
+      "source": "https://static.runelite.net/cache/item/icon/4858.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "29eccaff3b708ca47e2094a338a9543a78a0a246be056dac4f1dde2a0a7e8715"
+    },
+    "4859": {
+      "source": "https://static.runelite.net/cache/item/icon/4859.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "29eccaff3b708ca47e2094a338a9543a78a0a246be056dac4f1dde2a0a7e8715"
+    },
+    "4862": {
+      "source": "https://static.runelite.net/cache/item/icon/4862.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "50fc9ac5c6eec1ae93fafb763595011b262800c823c7f84e6a2d27a61791aae1"
+    },
+    "4863": {
+      "source": "https://static.runelite.net/cache/item/icon/4863.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "50fc9ac5c6eec1ae93fafb763595011b262800c823c7f84e6a2d27a61791aae1"
+    },
+    "4864": {
+      "source": "https://static.runelite.net/cache/item/icon/4864.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "50fc9ac5c6eec1ae93fafb763595011b262800c823c7f84e6a2d27a61791aae1"
+    },
+    "4865": {
+      "source": "https://static.runelite.net/cache/item/icon/4865.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "50fc9ac5c6eec1ae93fafb763595011b262800c823c7f84e6a2d27a61791aae1"
+    },
+    "4868": {
+      "source": "https://static.runelite.net/cache/item/icon/4868.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "6893b23868456dac38321e197c7b22f0a84dddd0dd07976b1aa6a2fff282b1a8"
+    },
+    "4869": {
+      "source": "https://static.runelite.net/cache/item/icon/4869.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "6893b23868456dac38321e197c7b22f0a84dddd0dd07976b1aa6a2fff282b1a8"
+    },
+    "4870": {
+      "source": "https://static.runelite.net/cache/item/icon/4870.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "6893b23868456dac38321e197c7b22f0a84dddd0dd07976b1aa6a2fff282b1a8"
+    },
+    "4871": {
+      "source": "https://static.runelite.net/cache/item/icon/4871.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "6893b23868456dac38321e197c7b22f0a84dddd0dd07976b1aa6a2fff282b1a8"
+    },
+    "4874": {
+      "source": "https://static.runelite.net/cache/item/icon/4874.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "d19afa86eda72c046cfb38a7b4f0b8dae097e1901aa7ca80d0edbde4b1b01642"
+    },
+    "4875": {
+      "source": "https://static.runelite.net/cache/item/icon/4875.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "d19afa86eda72c046cfb38a7b4f0b8dae097e1901aa7ca80d0edbde4b1b01642"
+    },
+    "4876": {
+      "source": "https://static.runelite.net/cache/item/icon/4876.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "d19afa86eda72c046cfb38a7b4f0b8dae097e1901aa7ca80d0edbde4b1b01642"
+    },
+    "4877": {
+      "source": "https://static.runelite.net/cache/item/icon/4877.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "d19afa86eda72c046cfb38a7b4f0b8dae097e1901aa7ca80d0edbde4b1b01642"
+    },
+    "6562": {
+      "source": "https://static.runelite.net/cache/item/icon/6562.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "475230b4fc822cc27c7ec821a989ecf199e9c53c4806d5320aa8f1464c15841a"
+    },
+    "6563": {
+      "source": "https://static.runelite.net/cache/item/icon/6563.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "475230b4fc822cc27c7ec821a989ecf199e9c53c4806d5320aa8f1464c15841a"
+    },
+    "6603": {
+      "source": "https://static.runelite.net/cache/item/icon/6603.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "e813a09eb46dfe403eb9c0f340ea1f936228c4e490a43ab1293e64236151b175"
+    },
+    "6908": {
+      "source": "https://static.runelite.net/cache/item/icon/6908.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "23b7aa2c8cfd5ad7eeff6b8698f28d419d43b1441e1612eddd61a855cfe2a1ee"
+    },
+    "6910": {
+      "source": "https://static.runelite.net/cache/item/icon/6910.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "dca18fc03f069a9906acbe4ab0f3b6b9bbd2ee03d8192d25f9a7e91b0ec86024"
+    },
+    "6912": {
+      "source": "https://static.runelite.net/cache/item/icon/6912.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "17ffa5bf008ea11ef649350fce6e6a52b7e061ec17509feb879754ef532ba4f2"
+    },
+    "6914": {
+      "source": "https://static.runelite.net/cache/item/icon/6914.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "019ec91bdf393245c316c32c514e4e1a2e9aba39b14f74c2ae13fcbd28185234"
+    },
+    "8841": {
+      "source": "https://static.runelite.net/cache/item/icon/8841.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "b29e97541574bde72cea621003041e3a4c1dd349c115e4c04a55c1653ff4199f"
+    },
+    "9013": {
+      "source": "https://static.runelite.net/cache/item/icon/9013.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "dff30bca3fb8fc6527087dd6bcc4fc44abe93b837e1a0f430eefe11d52358e2e"
+    },
+    "10440": {
+      "source": "https://static.runelite.net/cache/item/icon/10440.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "390c81d85485ed0687f6379d90fba4a958bfa95538298d01a6b6e27bf3e3dd25"
+    },
+    "10442": {
+      "source": "https://static.runelite.net/cache/item/icon/10442.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "e63eb27120b98bc27dae09c041b15cd1726ae0aaaa02305f5ad9d406a902a5e4"
+    },
+    "10444": {
+      "source": "https://static.runelite.net/cache/item/icon/10444.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "1fa5009b773b939198ab96082c010ea87f5aa9a727237a2d3addafb6e0659053"
+    },
+    "11787": {
+      "source": "https://static.runelite.net/cache/item/icon/11787.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "a8d43780dc9024400d77be1c2774f025d5da7677fc97f50b3ae239d5812cc7f2"
+    },
+    "11789": {
+      "source": "https://static.runelite.net/cache/item/icon/11789.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "a8d43780dc9024400d77be1c2774f025d5da7677fc97f50b3ae239d5812cc7f2"
+    },
+    "11791": {
+      "source": "https://static.runelite.net/cache/item/icon/11791.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "ef7cd776d71eb8163f04437a06a0e5cd113b55f099dba7870bd88f2aa8849ac7"
+    },
+    "11998": {
+      "source": "https://static.runelite.net/cache/item/icon/11998.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "83c9e15941cb3b8e52c980efaa71aa406740a56494e4fb3fda2bc50ab1530371"
+    },
+    "12000": {
+      "source": "https://static.runelite.net/cache/item/icon/12000.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "83c9e15941cb3b8e52c980efaa71aa406740a56494e4fb3fda2bc50ab1530371"
+    },
+    "12199": {
+      "source": "https://static.runelite.net/cache/item/icon/12199.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "d197e7f4155961a3d0894d8ad2d662d19c6fc01d842a479591e12f6c87b1bfd1"
+    },
+    "12263": {
+      "source": "https://static.runelite.net/cache/item/icon/12263.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "de75a16eb3229aa0650f10ea653e496f243967ad49d403f735cc701d5116a776"
+    },
+    "12275": {
+      "source": "https://static.runelite.net/cache/item/icon/12275.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "5a8b1e7ab0bf8ea2f70094401109739eae0b9b61fa94fc2b0586a8a66b2d1a33"
+    },
+    "12422": {
+      "source": "https://static.runelite.net/cache/item/icon/12422.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "eacae0e27edd3718a97af4d441a7ade25f2120ca3bc896985d64671e017e589a"
+    },
+    "12795": {
+      "source": "https://static.runelite.net/cache/item/icon/12795.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "8eebf39a10fef0ca089637f6ce28b448c7565ff0cedf9f13fd6bcd457508d123"
+    },
+    "12796": {
+      "source": "https://static.runelite.net/cache/item/icon/12796.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "8eebf39a10fef0ca089637f6ce28b448c7565ff0cedf9f13fd6bcd457508d123"
+    },
+    "12851": {
+      "source": "https://static.runelite.net/cache/item/icon/12851.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "6332d3adcafa5ca7827c0266a38507f1963e3f11093b218889e15616788d5a01"
+    },
+    "12853": {
+      "source": "https://static.runelite.net/cache/item/icon/12853.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "6332d3adcafa5ca7827c0266a38507f1963e3f11093b218889e15616788d5a01"
+    },
+    "12904": {
+      "source": "https://static.runelite.net/cache/item/icon/12904.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "64d7425811b63ff8b09339f8f8c046508643d696351d4e6a79ac4c76f99f7ad1"
+    },
+    "20730": {
+      "source": "https://static.runelite.net/cache/item/icon/20730.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "c0be1e2532d3a8d72c554d62747328b585bdfb368cc7dd37386ba2ab33735b6d"
+    },
+    "20733": {
+      "source": "https://static.runelite.net/cache/item/icon/20733.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "78869ed2ada0626d7574f34c0d87d0def1b17cdad2f977f4768bb343a7da5e0c"
+    },
+    "20736": {
+      "source": "https://static.runelite.net/cache/item/icon/20736.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "084e069d3e915c2685ee789ce01c157223216d99dce9e7de05d45de2475ac828"
+    },
+    "20739": {
+      "source": "https://static.runelite.net/cache/item/icon/20739.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "084e069d3e915c2685ee789ce01c157223216d99dce9e7de05d45de2475ac828"
+    },
+    "21198": {
+      "source": "https://static.runelite.net/cache/item/icon/21198.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "e44d846fe22785cec1befcae9a3ed85424062b895d370497be14176ca2e2210a"
+    },
+    "21200": {
+      "source": "https://static.runelite.net/cache/item/icon/21200.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "e44d846fe22785cec1befcae9a3ed85424062b895d370497be14176ca2e2210a"
+    },
+    "21276": {
+      "source": "https://static.runelite.net/cache/item/icon/21276.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "dff30bca3fb8fc6527087dd6bcc4fc44abe93b837e1a0f430eefe11d52358e2e"
+    },
+    "22296": {
+      "source": "https://static.runelite.net/cache/item/icon/22296.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "6bfca6df078aedac2d00bba633730bd77a35b7eb653709a0fe4ec9f14a43bd1b"
+    },
+    "22368": {
+      "source": "https://static.runelite.net/cache/item/icon/22368.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "7fc70260de571c570c385dcf2960313f83178b2f306549771c303d2cea7d072c"
+    },
+    "22370": {
+      "source": "https://static.runelite.net/cache/item/icon/22370.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "f940206f4ef8b74aabf9fc7b5393fec88063e275e7cdb8609042725bfac49193"
+    },
+    "24144": {
+      "source": "https://static.runelite.net/cache/item/icon/24144.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "ed01225a0697c17936830eddd2050507646efedfea03a6165c3c2260b7d49477"
+    },
+    "24181": {
+      "source": "https://static.runelite.net/cache/item/icon/24181.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "5af0406d31cb5295d1ca2fbffbbdcd976b7b87defd32685ae32cd0f16b897b08"
+    },
+    "24424": {
+      "source": "https://static.runelite.net/cache/item/icon/24424.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "0a02458747197088edff6c9259c625bc631f12875c3896f4fedfabf7b42a73bd"
+    },
+    "24425": {
+      "source": "https://static.runelite.net/cache/item/icon/24425.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "a9245a795db1507ba472ad6903e55fc4f7f167dd5c19b4aa42b9d13df47b11a4"
+    },
+    "27626": {
+      "source": "https://static.runelite.net/cache/item/icon/27626.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "3751b68fcbc142bcf24f8182f68dddcf3e39b96379c51bc99c61c5dc7eb731ab"
+    },
+    "28260": {
+      "source": "https://static.runelite.net/cache/item/icon/28260.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "915d9133fd87397e8b65f04b4e517004c930245933e311fdcc60f55455d9cb67"
+    },
+    "28262": {
+      "source": "https://static.runelite.net/cache/item/icon/28262.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "dc54cce1a50a1f630cdec75aca7150ba7cad5949ac41d6f6b4a9282042293a91"
+    },
+    "28264": {
+      "source": "https://static.runelite.net/cache/item/icon/28264.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "7ced0fc10ff16a32f56ed2c78d8379a773478019425370cdfec9384bcb7d44a2"
+    },
+    "28266": {
+      "source": "https://static.runelite.net/cache/item/icon/28266.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "60afc33938ef6a83bc31206e2429c178229a3d601df73ea2b33f2c1534006a7f"
+    },
+    "28473": {
+      "source": "https://static.runelite.net/cache/item/icon/28473.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "915d9133fd87397e8b65f04b4e517004c930245933e311fdcc60f55455d9cb67"
+    },
+    "28474": {
+      "source": "https://static.runelite.net/cache/item/icon/28474.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "dc54cce1a50a1f630cdec75aca7150ba7cad5949ac41d6f6b4a9282042293a91"
+    },
+    "28475": {
+      "source": "https://static.runelite.net/cache/item/icon/28475.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "7ced0fc10ff16a32f56ed2c78d8379a773478019425370cdfec9384bcb7d44a2"
+    },
+    "28476": {
+      "source": "https://static.runelite.net/cache/item/icon/28476.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "60afc33938ef6a83bc31206e2429c178229a3d601df73ea2b33f2c1534006a7f"
+    },
+    "28988": {
+      "source": "https://static.runelite.net/cache/item/icon/28988.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "7f088350a32af610bd2ec40a6f17e62861407239d233ce7b0357bc5796005f65"
+    },
+    "33330": {
+      "source": "https://static.runelite.net/cache/item/icon/33330.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "4822f92e297ad54fe4ee651b29c3134026a013a7124c7f8ba68fb35e2e70d4be"
+    },
+    "33332": {
+      "source": "https://static.runelite.net/cache/item/icon/33332.png",
+      "retrieved_on": "2026-12-23",
+      "sha256": "4822f92e297ad54fe4ee651b29c3134026a013a7124c7f8ba68fb35e2e70d4be"
     }
   }
 }

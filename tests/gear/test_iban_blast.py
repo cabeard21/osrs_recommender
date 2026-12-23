@@ -100,17 +100,46 @@ def test_iban_level_quest_and_capability_filter(reviewed):
         assert iban["available"] is available
 
 
+@pytest.mark.parametrize("staff_id", [1409, 12658, 33330, 33332])
 @pytest.mark.parametrize("attack", [49, None])
-def test_iban_attack_requirement_and_unknown_charges(reviewed, attack):
+def test_iban_attack_requirement_and_unknown_charges(reviewed, attack, staff_id):
     _, catalog = reviewed
+    weapon = catalog.items[staff_id]
     player = replace(account(), quests={"underground_pass": QuestStatus.COMPLETE})
     skills = {key: state for key, state in player.skills.items() if key != "attack"}
     if attack is not None:
         skills = {**skills, "attack": replace(player.skills["attack"], level=attack)}
     blocked = replace(player, skills=skills)
-    assert not eligible_combat_options(catalog.items[12658], blocked, discipline="magic", levels={})
-    options = eligible_combat_options(catalog.items[12658], player, discipline="magic", levels={})
-    assert options and all(row.charges == "unknown" for row in options)
+    assert not eligible_combat_options(weapon, blocked, discipline="magic", levels={})
+    assert not eligible_combat_options(
+        weapon, replace(player, quests={}), discipline="magic", levels={}
+    )
+    options = eligible_combat_options(weapon, player, discipline="magic", levels={})
+    assert {"iban_blast", "fire_blast"} <= {row.spell for row in options}
+    assert all(
+        row.charges == ("unknown" if row.spell == "iban_blast" else "not_applicable")
+        for row in options
+    )
+
+
+@pytest.mark.parametrize("automatic", [True, False])
+def test_ornamented_iban_elemental_autocast_requires_quest(reviewed, automatic):
+    content, catalog = reviewed
+    role = RoleConfig(
+        id="mage",
+        style="magic",
+        spell="fire_bolt",
+        combat_options=CombatOptionFilters(
+            attack_types=("magic",), stances=("accurate",), spells=("fire_bolt",)
+        )
+        if automatic
+        else None,
+    )
+    request = OptimizationRequest(roles=(role,), mode="owned", locks={"weapon": 33330})
+    for status in (QuestStatus.COMPLETE, QuestStatus.NOT_STARTED):
+        player = snapshot(owned=(33330,), quests={"underground_pass": status})
+        result = optimize(player, request, catalog, content, {}, NOW)
+        assert (result["selected_solution"] is not None) == (status == QuestStatus.COMPLETE)
 
 
 def test_iban_rune_recipe():

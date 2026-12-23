@@ -25,6 +25,7 @@ from tracker.gear.running_costs import (
     _RESOURCE_NAMES,
     _RUNES,
     COST_MODEL_VERSION,
+    RUNE_SAVE_CHANCE,
     SPELL_RECIPES,
     STAFF_RUNES,
     repair_limitations,
@@ -381,14 +382,20 @@ class CostEvaluator:
                 supplied = STAFF_RUNES.get(weapon.id, frozenset()) if weapon else frozenset()
                 shield = equipment.get("shield")
                 tome_rune = shield.tome_effect.rune_id if shield and shield.tome_effect else None
+                savings = RUNE_SAVE_CHANCE.get(weapon.id, 0) if weapon else 0
+                if savings and weapon:
+                    extra_assumptions = (
+                        f"{weapon.name} saves the remaining combat runes on "
+                        f"{savings:.2%} of casts on average. Carry the full rune supply.",
+                    )
                 resources = tuple(
                     self.resource(
                         i,
                         _RUNES[i],
                         q,
-                        q if i in supplied or i == tome_rune else 0,
+                        q if i in supplied or i == tome_rune else q * savings,
                         weapon.name
-                        if weapon and i in supplied
+                        if weapon and (i in supplied or (i != tome_rune and savings))
                         else shield.name
                         if shield and i == tome_rune
                         else None,
@@ -426,14 +433,19 @@ class CostEvaluator:
             # Fresh continuous combat window: charge at entry and every 90 ticks.
             batches = 1 + (fight_duration_seconds * 5 - 1) // 270
             interval = weapon.attack_speed * 0.6 if weapon else 2.4
+            if style == "magic" and not option.get("powered_attack"):
+                from tracker.gear.staff_combat import cast_ticks
+
+                interval = cast_ticks(weapon.id if weapon else None) * 0.6
             resources += (
                 self.resource(
                     12934, "Zulrah's scales", 10 * batches * interval / fight_duration_seconds
                 ),
             )
-            extra_assumptions = (
+            extra_assumptions += (
                 f"Fresh {fight_duration_seconds}s continuous combat window: "
-                "10 scales at entry and every 54 seconds; actual remaining scales unknown.",
+                "Serpentine helm uses 10 scales at entry and every 54 seconds; "
+                "actual remaining scales unknown.",
             )
         limitations += repair_notes
         on_hit_resources: tuple[Resource, ...] = (
@@ -472,6 +484,16 @@ class CostEvaluator:
                     "Mark of Darkness is maintained using the selected weapon and base Magic; "
                     "rune upkeep is time based."
                 )
+        if weapon and weapon.id == 12904:
+            # https://oldschool.runescape.wiki/w/Toxic_staff_of_the_dead#Charging
+            batches = 1 + (fight_duration_seconds - 1) // 60
+            timed += (
+                self.resource(12934, "Zulrah's scales", 10 * batches / fight_duration_seconds),
+            )
+            extra_assumptions += (
+                f"Toxic staff uses 10 scales at entry and every 60 seconds during "
+                f"{fight_duration_seconds}s of combat. Remaining scales are unknown.",
+            )
         ring_replacement = (
             self.resource(EFARITAYS_AID, "Efaritay's aid", 1 / 200) if ring_active else None
         )
