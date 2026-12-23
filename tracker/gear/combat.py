@@ -11,7 +11,7 @@ from math import floor, lcm
 from time import perf_counter
 from typing import Any, Literal, NamedTuple
 
-from tracker.gear import hopper
+from tracker.gear import hopper, staff_combat
 from tracker.gear import vampyre_combat as vamp
 from tracker.gear.bolts import expected_bolt_damage
 from tracker.gear.defensive_rolls import player_defence_rolls, raw_player_defence_rolls
@@ -42,6 +42,7 @@ from tracker.gear.models import (
     SeekingArrowBonus,
     SizeDamagePerformance,
     SlayerEffect,
+    StaffEffect,
     TomeBonus,
 )
 from tracker.gear.powered import base_hit, supports_powered
@@ -57,6 +58,8 @@ from tracker.gear.revenant import FORMS as REVENANT_FORMS
 from tracker.gear.revenant import passive_applies
 from tracker.gear.scoring import PreparedEquipment, prepare_equipment
 from tracker.gear.slayer import MAGIC_DART_STAVES, dart_base, mask_factor
+from tracker.gear.staff_reviews import ICE_SCEPTRES
+from tracker.gear.staff_selection import substituted_spell
 from tracker.gear.tomes import ASSUMPTION as TOME_ASSUMPTION
 from tracker.gear.tomes import applied_tome
 from tracker.gear.vampyres import (
@@ -94,7 +97,7 @@ ELEMENTAL_SPELLS = {
     "fire_surge": (95, 24),
 }
 # https://oldschool.runescape.wiki/w/Iban_Blast
-IBAN_STAVES = frozenset({1409, 12658})
+IBAN_STAVES = frozenset({1409, 12658, 33330, 33332})
 # Fixed direct damage, independent of elemental tier scaling and weaknesses.
 # https://oldschool.runescape.wiki/w/Ancient_Magicks
 ANCIENT_SPELLS = {
@@ -124,7 +127,7 @@ SPELLS = {
 }
 
 
-MODEL_VERSION = "normal-attacks-v15-vampyres"
+MODEL_VERSION = "normal-attacks-v16-staves"
 
 _DEFAULT_TARGET = CombatTarget()
 
@@ -210,21 +213,24 @@ def _evaluate_prepared(
     weapon = prepared.weapon
     bonuses = prepared.ranged_bonuses if style == "ranged" else prepared.bonuses
     problems = list(target.unsupported_mechanics)
-    from tracker.gear.status_damage import HALBERD_IDS, SERPENTINE_HEADS
+    from tracker.gear.status_damage import SERPENTINE_HEADS, application_chance, smoke_severity
 
     selected_head = next((item for item in equipment if item.slot == "head"), None)
     if (
         selected_head
         and selected_head.id in SERPENTINE_HEADS
-        and (
-            weapon is None
-            or weapon.id not in HALBERD_IDS
-            or style not in {"stab", "slash", "crush"}
-        )
+        and not application_chance(weapon.id if weapon else None, selected_head.id, style)
     ):
         problems.append(
-            "Charged serpentine helm interactions are reviewed only with ordinary halberd attacks."
+            "Charged serpentine helm requires a reviewed halberd or charged Toxic staff attack."
         )
+    autocast = style == "magic" and powered_attack is None
+    ahrim_staff = bool(autocast and weapon and weapon.id in staff_combat.AHRIM_STAVES)
+    ahrim = ahrim_staff and staff_combat.ahrim_set(item.id for item in equipment)
+    if ahrim_staff and spell in ANCIENT_SPELLS and not ahrim:
+        problems.append("Ancient autocast requires full Ahrim's and an amulet of the damned.")
+    if autocast and substituted_spell(weapon, spell, target, levels):
+        problems.append("Twinflame would substitute the target’s weakness element.")
     from tracker.gear.attack_reach import safe_spotting_problem
 
     reach_problem = safe_spotting_problem(weapon, role)
@@ -388,7 +394,7 @@ def _evaluate_prepared(
         and spell == "iban_blast"
         and (weapon is None or weapon.id not in IBAN_STAVES)
     ):
-        problems.append("Iban Blast requires Iban's staff or Iban's staff (u).")
+        problems.append("Iban Blast requires a reviewed form of Iban's staff.")
     if (
         style == "magic"
         and powered_attack is None
@@ -448,7 +454,14 @@ def _evaluate_prepared(
             and is_elite_ranged(item.id for item in equipment)
         ),
         vampyre=vampyre,
-        poison_severity=SILVER_POISON_SEVERITY.get(ammo.id) if silver_bolts and ammo else None,
+        ahrim=ahrim,
+        poison_severity=(
+            SILVER_POISON_SEVERITY.get(ammo.id)
+            if silver_bolts and ammo
+            else smoke_severity(weapon.id if weapon else None, spell)
+            if autocast
+            else None
+        ),
         amulet=next((item for item in equipment if item.slot == "neck"), None),
         tome=next((item for item in equipment if item.slot == "shield"), None),
         fire_tome_pages=getattr(role, "fire_tome_pages", "burnt"),
@@ -537,7 +550,7 @@ def numeric_attack_interval(weapon: EquipmentDefinition | None, role: Any) -> fl
     """Attack interval for an already supported attack, without a rich report."""
     speed = weapon.attack_speed if weapon else 4
     if role.style == "magic" and getattr(role, "powered_attack", None) is None:
-        speed = 5
+        speed = staff_combat.cast_ticks(weapon.id if weapon else None)
     elif role.style == "ranged" and role.stance == "rapid":
         speed = max(1, speed - 1)
     return speed * 0.6
@@ -574,6 +587,7 @@ def _calculate(
     vampyre: vamp.VampyreRule | None = None,
     elite_void: bool = False,
     poison_severity: int | None = None,
+    ahrim: bool = False,
 ) -> CombatPerformance | CombatScore:
     from tracker.gear.models import StatusDamage
     from tracker.gear.status_damage import (
@@ -691,9 +705,14 @@ def _calculate(
         )
     # Equipment-dependent spell effects are absent from the prepared attack key.
     # Keep their reviewed calculation until those dependencies are factored too.
+    staff_id = weapon.id if style == "magic" and powered_attack is None and weapon else None
+    smoke_bonus = 10 if staff_id in staff_combat.SMOKE_STAVES and spell in ELEMENTAL_SPELLS else 0
+    twin = staff_id == staff_combat.TWINFLAME and staff_combat.twinflame_double(spell)
     spell_effect = style == "magic" and (
         applied_spell_bonus(amulet, spell, powered_attack)
         or applied_tome(tome, spell, powered_attack)
+        or smoke_bonus
+        or ahrim
     )
     spell_effect = (
         spell_effect
@@ -835,7 +854,9 @@ def _calculate(
         magic_bonus = bonuses.magic * 3 if shadow else bonuses.magic
         salve_magic_damage = (salve_damage[0] - salve_damage[1]) * 100 // salve_damage[1]
         max_hit = floor(
-            base * (100 + damage_bonus + prayers.magic_damage + salve_magic_damage) / 100
+            base
+            * (100 + damage_bonus + prayers.magic_damage + salve_magic_damage + smoke_bonus)
+            / 100
         )
         attack = (
             levels["magic"] * prayers.magic_accuracy // 100 + 9 + (2 if stance == "accurate" else 0)
@@ -870,7 +891,7 @@ def _calculate(
                 attack_roll_bonus=roll_bonus,
             )
         tome_effect = applied_tome(tome, spell, powered_attack)
-        attack = attack * salve_accuracy[0] // salve_accuracy[1]
+        attack = attack * (100 + salve_magic_damage + smoke_bonus) // 100
         if dragon_accuracy:
             attack = attack * (100 + dragon_accuracy) // 100
         max_hit = max_hit * task_damage[0] // task_damage[1]
@@ -904,7 +925,11 @@ def _calculate(
                     minimum_hit=max(1, minimum_hit),
                 )
         defence = (target.magic_level + 9) * (target.bonuses.magic + 64)
-        speed = weapon.attack_speed if powered_attack is not None and weapon else 5
+        speed = (
+            weapon.attack_speed
+            if powered_attack is not None and weapon
+            else staff_combat.cast_ticks(staff_id)
+        )
     else:
         is_ranged = style == "ranged"
         skill = "ranged" if is_ranged else "attack"
@@ -1053,7 +1078,7 @@ def _calculate(
             ),
         )
     accuracy = outgoing.accuracy if outgoing else accuracy_probability(attack, defence)
-    probabilities = (
+    probabilities: tuple[float, ...] = (
         (accuracy,)
         if pattern == "single"
         else (accuracy, accuracy**2 if pattern == "conditional_double" else accuracy)
@@ -1071,7 +1096,7 @@ def _calculate(
             for m, p in zip(maxima, probabilities, strict=True)
         )
     )
-    if demon_spell and mark_of_darkness and vampyre is None:
+    if demon_spell and mark_of_darkness and vampyre is None and not ahrim:
         expected = (
             accuracy * _marked_damage_total(max_hit, demon_damage, vulnerability) / (max_hit + 1)
         )
@@ -1085,8 +1110,14 @@ def _calculate(
         max(0, max(accurate_floor, m) - armour) + (8 if sang_proc else 0) for m in maxima
     )
     positive = 1.0 if armour < 1 else max(0, max_hit - armour) / (max_hit + 1)
-    if vampyre:
-        mark = demon_damage if demon_spell and mark_of_darkness else 0
+    mark = demon_damage if demon_spell and mark_of_darkness else 0
+    if twin or ahrim:
+        staff_hits = staff_combat.hits(max_hit, minimum_hit, ahrim, vampyre, mark, vulnerability)
+        expected = accuracy * staff_hits.mean
+        max_hits = staff_hits.maxima
+        probabilities = (accuracy,) * len(max_hits)
+        positive = staff_hits.positive_chance
+    elif vampyre:
         landed = tuple(
             vamp.hits(
                 vampyre,
@@ -1106,16 +1137,20 @@ def _calculate(
             boosted = vamp.hits(vampyre, max_hit, armour, sang=True)
             expected = accuracy * (0.8 * landed[0].mean + 0.2 * boosted.mean)
             max_hits = (boosted.maximum,)
-        if target.damage_cap is not None and max(max_hits) > target.damage_cap:
-            if score_only:
-                return CombatScore(False, None, None, bonuses)
-            return CombatPerformance(
-                supported=False,
-                bonuses=bonuses,
-                limitations=(
-                    "Damage above the target cap requires an unsupported reroll distribution.",
-                ),
-            )
+    if (
+        (twin or ahrim or vampyre)
+        and target.damage_cap is not None
+        and max(max_hits) > target.damage_cap
+    ):
+        if score_only:
+            return CombatScore(False, None, None, bonuses)
+        return CombatPerformance(
+            supported=False,
+            bonuses=bonuses,
+            limitations=(
+                "Damage above the target cap requires an unsupported reroll distribution.",
+            ),
+        )
     bolt_report = None
     activation = 0.0
     if bolt_family:
@@ -1252,6 +1287,17 @@ def _calculate(
     )
     return CombatPerformance(
         supported=True,
+        staff_effect=StaffEffect(
+            item_id=staff_id,
+            accuracy_percent=smoke_bonus,
+            damage_percent=smoke_bonus,
+            cast_ticks=speed,
+            secondary_hit_percent=40 if twin else 0,
+            proc_chance=0.25 if ahrim else 0.0,
+            proc_damage_percent=30 if ahrim else 0,
+        )
+        if staff_id and (smoke_bonus or ahrim or staff_id == staff_combat.HARMONISED)
+        else None,
         vampyre_bonus=vampyre.report(charge_probability or 0) if vampyre else None,
         elite_void_ranged_bonus=EliteVoidRangedBonus() if elite_void else None,
         wilderness_weapon_passive=wilderness_weapon_passive,
@@ -1350,10 +1396,15 @@ def _calculate(
         )
         + (
             (
-                "Single-target direct damage only; Ancient healing, poison, stat drains, "
+                "Single-target damage only; Ancient healing, stat drains, "
                 "freezes and area damage are not modeled.",
             )
             if style == "magic" and powered_attack is None and spell in ANCIENT_SPELLS
+            else ()
+        )
+        + (
+            ("Ice sceptre accuracy bonus excluded because freeze eligibility is unknown.",)
+            if staff_id in ICE_SCEPTRES and spell.startswith("ice_")
             else ()
         ),
     )

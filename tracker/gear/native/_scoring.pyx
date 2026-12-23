@@ -5,7 +5,7 @@ from libc.math cimport floor, pow, fabs, isfinite
 from libc.string cimport memset
 from libcpp.vector cimport vector
 from tracker.gear.native._effects cimport (
-    BoltResult, bolt_damage, damage_mean, floor_div, marked_damage_total, vampyre_hit,
+    V_RING_DAMAGE, V_WEAPON_DAMAGE, BoltResult, bolt_damage, damage_mean, floor_div, marked_damage_total, vampyre_hit,
     vampyre_mean, positive_chance, V_LEGAL, V_WEAPON_ACCURACY, V_RING_ACCURACY, V_WIDTH,
 )
 
@@ -251,6 +251,10 @@ cdef class ScoringContext:
         self.slayer_staff = packed["slayer_staff"]
         self.on_slayer_task = packed["on_slayer_task"]
         self.wilderness_weapon = packed["wilderness_weapon"]
+        self.ahrim_piece = packed["ahrim_piece"]
+        self.ancient_spell = packed["ancient_spell"]
+        self.smoke_poison = packed["smoke_poison"]
+        self.twin_hit = packed["twin_hit"]
         self.magic_dart = packed["magic_dart"]
         self.magic_level = packed["magic_level"]
         self.leafy_weapon = packed["leafy_weapon"]
@@ -446,7 +450,9 @@ cdef class ScoringContext:
         cdef bint strength_ranged, ranged_task_damage
         cdef int element, family, task_bonus, hit_floor, demon_accuracy, demon_damage, vulnerability
         cdef int salve, salve_num, salve_den, salve_magic
-        cdef int dragon_accuracy, dragon_damage
+        cdef int dragon_accuracy, dragon_damage, staff_bonus, branch
+        cdef bint full_ahrim = False, toxic = self.original_ids[weapon] == 12904
+        cdef long long staff_total, staff_hit, staff_extra, staff_high
         cdef bint demon_spell, holy
         cdef BoltResult proc, extra
         cdef long long spell_base, minimum, weakness_roll
@@ -498,7 +504,7 @@ cdef class ScoringContext:
             salve_magic = (15 if salve == 3 else 20 if salve == 4 else 0) if style == 4 else 0
             ranged_task_damage = ranged and not strength_ranged and task_bonus == 2 and salve < 3
             wilderness_weapon = self.wilderness_weapon[index] != 0
-            if self.serpentine[slots[3]] and (not self.halberd[weapon] or style >= 3):
+            if self.serpentine[slots[3]] and not toxic and (not self.halberd[weapon] or style >= 3):
                 continue
             if ranged and not prepared.ammo_ok:
                 continue
@@ -548,13 +554,19 @@ cdef class ScoringContext:
             element = self.spell_element[index]
             tome = element != 0 and self.tome_element[slots[1]] == element
             if style == 4:
+                staff_bonus = 10 if element and self.original_ids[weapon] in (11998, 12000, 30634) else 0
+                full_ahrim = (self.ahrim_piece[weapon] and self.ahrim_piece[slots[3]]
+                              and self.ahrim_piece[slots[5]] and self.ahrim_piece[slots[6]]
+                              and self.ahrim_piece[slots[7]])
+                if self.ahrim_piece[weapon] and self.ancient_spell[index] and not full_ahrim:
+                    continue
                 magic_bonus = min(100.0, bonuses[7] * 3) if self.options[base + 12] else bonuses[7]
                 spell_base = self.options[base + 10]
                 if self.magic_dart[index]:
                     spell_base = 13 + self.magic_level[index] // 6 if self.on_slayer_task[index] and self.slayer_staff[weapon] else 10 + self.magic_level[index] // 10
                 if element and self.amulet_mask[slots[5]] & (1 << element):
                     spell_base += self.amulet_bonus[slots[5]]
-                maximum = <long long>floor(spell_base * (100 + magic_bonus + self.options[base + 11] + salve_magic) / 100.0)
+                maximum = <long long>floor(spell_base * (100 + magic_bonus + staff_bonus + self.options[base + 11] + salve_magic) / 100.0)
                 if task_bonus == 2 and not salve_magic:
                     maximum = floor_div(maximum * 23, 20)
                 if dragon_damage:
@@ -571,8 +583,8 @@ cdef class ScoringContext:
             attack = effective_attack * (attack + 64)
             if style == 4:
                 weakness_roll = floor_div(attack * self.options[base + 13], 100)
-                if salve_magic:
-                    attack = floor_div(attack * (100 + salve_magic), 100)
+                if salve_magic or staff_bonus:
+                    attack = floor_div(attack * (100 + salve_magic + staff_bonus), 100)
                 if dragon_accuracy:
                     attack = floor_div(attack * (100 + dragon_accuracy), 100)
                 if task_bonus == 2 and not salve_magic:
@@ -680,6 +692,29 @@ cdef class ScoringContext:
                     expected = accuracy * (<double>marked_total / (maximum + 1))
                 if self.options[base + 15]:
                     expected = accuracy * (0.8 * vampyre_mean(first, vampyre, armor, hit_floor, 0, 1, minimum) + 0.2 * vampyre_mean(first, vampyre, armor, 1, 0, 1, 0, True))
+            if style == 4 and (full_ahrim or self.twin_hit[index]):
+                # Ahrim's 3:1 branches and Twinflame's correlated secondary hit
+                # share the initial accuracy roll. Round every outcome separately.
+                staff_total = staff_high = 0
+                for roll in range(minimum, maximum + 1):
+                    marked_hit = roll
+                    if demon_spell and self.mark_of_darkness[index]:
+                        marked_hit += floor_div(floor_div(roll * demon_damage, 100) * vulnerability, 100)
+                    for branch in range(2 if full_ahrim else 1):
+                        staff_hit = floor_div(marked_hit * 13, 10) if branch else marked_hit
+                        if vampyre != NULL:
+                            staff_hit = floor_div(staff_hit * (100 + vampyre[V_RING_DAMAGE]), 100)
+                            staff_hit = floor_div(staff_hit * (100 + vampyre[V_WEAPON_DAMAGE]), 100)
+                        staff_hit = max(1, staff_hit)
+                        staff_extra = floor_div(staff_hit * 2, 5) if self.twin_hit[index] else 0
+                        if vampyre != NULL:
+                            staff_hit = vampyre_hit(staff_hit, vampyre, 0, 0, 0, 1, True)
+                            staff_extra = vampyre_hit(staff_extra, vampyre, 0, 0, 0, 1, True)
+                        staff_high = max(staff_high, staff_hit)
+                        staff_total += (staff_hit + staff_extra) * (3 if full_ahrim and not branch else 1)
+                if cap >= 0 and staff_high > cap:
+                    continue
+                expected = accuracy * (staff_total / <double>((maximum - minimum + 1) * (4 if full_ahrim else 1)))
             family = self.bolt_family[ammo] if ranged and self.ammo_required[weapon] else 0
             proc.activation = 0
             if family:
@@ -703,9 +738,23 @@ cdef class ScoringContext:
                     expected += 0.11 * (secondary_accuracy * damage_mean(maximum, armor, 0, 3, vampyre))
             dps = expected / (self.options[base + 4] * 0.6)
             status_proc = (0.5 if self.serpentine[slots[3]] else 1.0 / 3) if self.original_ids[weapon] == 29796 else (1.0 / 6 if self.halberd[weapon] and self.serpentine[slots[3]] else 0.0)
-            if style < 3 and status_proc and self.status_kind[index]:
+            if toxic:
+                status_proc = 1.0 if self.serpentine[slots[3]] else 0.25
+            if (style < 3 or toxic) and status_proc and self.status_kind[index]:
                 positive = positive_chance(maximum, vampyre, armor)
-                dps += status_damage(status_proc * accuracy * positive, <int>self.options[base + 4], self.status_duration[index], self.status_kind[index], 26, vampyre != NULL) / self.status_duration[index]
+                if toxic and vampyre != NULL and (minimum or demon_damage):
+                    # The positive-hit threshold depends on the tome minimum and
+                    # any Mark of Darkness damage before the NPC divisor.
+                    marked_total = 0
+                    for roll in range(minimum, maximum + 1):
+                        marked_hit = roll + floor_div(floor_div(roll * demon_damage, 100) * vulnerability, 100)
+                        if vampyre_hit(marked_hit, vampyre, armor, hit_floor) > 0:
+                            marked_total += 1
+                    positive = marked_total / <double>(maximum - minimum + 1)
+                dps += status_damage(status_proc * accuracy * positive, <int>self.options[base + 4], self.status_duration[index], self.status_kind[index], 26, toxic or vampyre != NULL) / self.status_duration[index]
+            elif self.smoke_poison[index] and self.target_poisonable[index]:
+                status_proc = 0.125 * accuracy * positive_chance(maximum, vampyre, armor)
+                dps += status_damage(status_proc, <int>self.options[base + 4], self.status_duration[index], 2, self.smoke_poison[index], True) / self.status_duration[index]
             elif ranged and self.ammo_required[weapon] and self.silver_poison[ammo] and self.target_poisonable[index]:
                 status_proc = 0.125 * accuracy * positive_chance(maximum, vampyre, armor)
                 if hopper:

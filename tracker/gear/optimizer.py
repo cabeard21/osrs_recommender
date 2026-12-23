@@ -109,6 +109,7 @@ from tracker.gear.search_scaffolds import attack_seeds, vampyre_seeds
 from tracker.gear.search_scaffolds import contextual_candidates as scaffold_candidates
 from tracker.gear.search_scaffolds import no_solution_hints as vampyre_hints
 from tracker.gear.slayer import MODEL_VERSION as SLAYER_MODEL_VERSION
+from tracker.gear.staff_selection import ahrim_seed, substituted_spell
 from tracker.gear.support import SupportPolicy, project_catalog, support_context
 from tracker.gear.targeted_retention import refine_omitted_heads
 from tracker.gear.tomes import MODEL_VERSION as TOME_MODEL_VERSION
@@ -902,6 +903,10 @@ class _Search:
                         or option.attack_type not in allowed.attack_types
                         or option.stance not in allowed.stances
                         or (spell_id is not None and spell_id not in allowed.spells)
+                        or (
+                            option.spell
+                            and substituted_spell(weapon, option.spell, role.target, self.levels)
+                        )
                     ):
                         continue
                     if option.spell and ancient_spell_problem(
@@ -1854,6 +1859,8 @@ class _Search:
             else:
                 bases.append(base)
         bases.extend(self.halberd_seeds((role,))[1:])
+        if full_set := ahrim_seed(self, (role,)):
+            bases.append(full_set)
         if {"ring": EFARITAYS_AID} in vampyre_seeds(self, (role,)):
             bases += [{**base, "ring": EFARITAYS_AID} for base in bases]
         return [b for b in bases if performance(b, role)["supported"]]

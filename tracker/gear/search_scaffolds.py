@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from tracker.content.schema import ItemSlot
+from tracker.gear.staff_selection import ahrim_seed, staff_candidates
 from tracker.gear.vampyre_combat import target_tier
 from tracker.gear.vampyres import (
     BLISTERWOOD_FLAIL_ONLY,
@@ -52,6 +53,11 @@ def elite_void_seed(search: _Search, roles: tuple[RoleConfig, ...]) -> dict[str,
 
 
 def contextual_candidates(search: _Search, slot: ItemSlot, ordered: Sequence[int]) -> list[int]:
+    staff = staff_candidates(search, slot, ordered)
+    return list(dict.fromkeys([*staff, *_other_candidates(search, slot, ordered)]))
+
+
+def _other_candidates(search: _Search, slot: ItemSlot, ordered: Sequence[int]) -> list[int]:
     if slot in _VOID_SLOTS and any(r.style == "ranged" for r in search.request.roles):
         return [i for i in ordered if i in _VOID_SLOTS[slot]]
     if slot not in {"weapon", "ring", "ammunition"}:
@@ -118,8 +124,15 @@ def attack_seeds(
         # covers all ordinary weapons; a silver bolt covers the crossbow-only case.
         seeds = seeds[:1]
     elite = elite_void_seed(search, roles)
+    ahrim = ahrim_seed(search, roles)
+    if ahrim:
+        seeds = [*seeds, ahrim]
     if elite:
-        return [*seeds, elite, *({**seed, **elite} for seed in seeds)]
+        return [
+            *seeds,
+            elite,
+            *({**seed, **elite} for seed in seeds if not seed.keys() & elite.keys()),
+        ]
     return seeds
 
 

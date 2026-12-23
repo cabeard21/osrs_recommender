@@ -20,7 +20,7 @@ _GUIDE_BYTES = _GUIDE_PATH.read_bytes()
 GE_GUIDE = MappingProxyType(
     {int(item_id): gp for item_id, gp in json.loads(_GUIDE_BYTES)["prices"].items()}
 )
-RULES_REVISION = f"wilderness-pvp-v3:{hashlib.sha256(_GUIDE_BYTES).hexdigest()[:16]}"
+RULES_REVISION = f"wilderness-pvp-v4:{hashlib.sha256(_GUIDE_BYTES).hexdigest()[:16]}"
 
 # https://oldschool.runescape.wiki/w/Items_Kept_on_Death#Items_that_are_always_kept
 ALWAYS_KEPT = frozenset({30637})
@@ -54,6 +54,9 @@ CHARGED_RECIPES = MappingProxyType(
         for item_id, max_charges in _STAFF_CAPACITY.items()
         if (staff := powered_review(item_id)) is not None
     }
+    # An unprotected toxic staff drops its uncharged form and remaining scales.
+    # https://oldschool.runescape.wiki/w/Toxic_staff_of_the_dead
+    | {12904: (12902, 11_000, ((12934, 1),))}
 )
 
 # GP order is unknown for some reviewed outcomes. The evaluator checks all

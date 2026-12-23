@@ -2633,7 +2633,7 @@
 - id: ancient_sceptre
   name: Ancient sceptre
   item_id: 27624
-  variant_item_ids: [27626, 33827, 33829]
+  variant_item_ids: [27626]
   slot: weapon
   style: magic
   tier: 7
@@ -2647,7 +2647,8 @@
       - skill:
           attack: 50
     - quest: secrets_of_the_north
-  acquisition: tradeable
+  acquisition: untradeable
+  acquired_from: Ancient staff and ancient icon
   price_mode: static
 
 - id: trident_of_the_swamp
@@ -2763,9 +2764,9 @@
         magic: 82
     - skill:
         hitpoints: 50
-  acquisition: tradeable
+  acquisition: untradeable
+  acquired_from: Nightmare staff and harmonised orb
   price_mode: static
-  fallback_price_gp: 900000000
 
 - id: purging_staff
   name: Purging staff

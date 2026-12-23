@@ -8,6 +8,19 @@ const number = (value: number | null | undefined, digits = 2) =>
   value == null
     ? "Unavailable"
     : value.toLocaleString(undefined, { maximumFractionDigits: digits });
+function supplyText(resource: RunningCost["resources"][number]) {
+  const { supplied_quantity, required_quantity, supplied_by } = resource;
+  if (!supplied_quantity) return "";
+  const source = supplied_by ?? "equipment";
+  if (/ rune$/i.test(resource.name) && supplied_quantity < required_quantity)
+    return `${number((100 * supplied_quantity) / required_quantity)}% expected savings from ${source} · `;
+  const unlimited =
+    [554, 555, 556, 557].includes(resource.item_id) &&
+    /staff|wand/i.test(source) &&
+    supplied_quantity === required_quantity;
+  return `${number(supplied_quantity, 4)} supplied by ${source}${unlimited ? " (unlimited)" : ""} · `;
+}
+
 function CostDetails({ cost }: { cost?: RunningCost }) {
   if (!cost) return <p>Running cost unavailable for this result.</p>;
   return (
@@ -34,11 +47,8 @@ function CostDetails({ cost }: { cost?: RunningCost }) {
       ))}
       {cost.resources.map((r, index) => (
         <p key={`${r.item_id}-${index}`}>
-          {r.name}:{" "}
-          {r.supplied_quantity > 0
-            ? `${r.supplied_quantity} supplied by ${r.supplied_by ?? "equipment"}; `
-            : ""}
-          {r.consumed_quantity} consumed per attack
+          {r.name}: {supplyText(r)}
+          {number(r.consumed_quantity, 4)} consumed per attack
           {r.consumed_quantity > 0
             ? r.unit_price_gp == null
               ? " · price unavailable"

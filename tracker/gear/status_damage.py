@@ -11,13 +11,27 @@ from functools import lru_cache
 from math import isfinite
 from typing import Literal
 
-MODEL_VERSION = "halberd-status-v1"
+from tracker.gear.staff_reviews import ANCIENT_SCEPTRES
+
+MODEL_VERSION = "weapon-status-v2-staves"
 SERPENTINE_HEADS = frozenset({12931})
 HALBERD_IDS = frozenset({3190, 3192, 3194, 3196, 3198, 3200, 3202, 3204, 6599, 28049, 23987, 29796})
+TOXIC_STAFF = 12904
+
+
+def smoke_severity(weapon_id: int | None, spell: str) -> int | None:
+    """OSRS Wiki Smoke spells. Ancient sceptres add 10% to the poison severity."""
+    if spell in ("smoke_rush", "smoke_burst"):
+        return 11 if weapon_id in ANCIENT_SCEPTRES else 10
+    if spell in ("smoke_blitz", "smoke_barrage"):
+        return 22 if weapon_id in ANCIENT_SCEPTRES else 20
+    return None
 
 
 def application_chance(weapon_id: int | None, head_id: int | None, style: str) -> float:
-    """Only reviewed ordinary halberd/charged-helmet combinations apply."""
+    """Ordinary NPC attacks with a reviewed halberd or charged Toxic staff."""
+    if weapon_id == TOXIC_STAFF and style in {"magic", "stab", "slash", "crush"}:
+        return 1.0 if head_id in SERPENTINE_HEADS else 0.25
     if style not in {"stab", "slash", "crush"} or weapon_id not in HALBERD_IDS:
         return 0.0
     if weapon_id == 29796:
@@ -50,7 +64,7 @@ def expected_damage(
         or speed < 1
         or not 1 <= duration <= 3600
         or kind not in {"venom", "poison"}
-        or severity not in {6, 11, 16, 26}
+        or severity not in {6, 10, 11, 16, 20, 22, 26}
     ):
         raise ValueError("Invalid status damage context")
     if not chance:

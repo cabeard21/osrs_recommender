@@ -13,6 +13,7 @@ from tracker.gear.halberd_charging import cost_context
 from tracker.gear.ranged_resources import THROWN_IDS
 from tracker.gear.revenant import CHARGED_BOWS
 from tracker.gear.running_costs import UNPRICED_REPAIRS
+from tracker.gear.staff_combat import cast_ticks
 
 
 @dataclass(frozen=True)
@@ -65,7 +66,13 @@ def pack_costs(search: Any, scoring: Any) -> CostData:
         # Internally supplied bows use their pre-priced ether recipe for every shot.
         option_kind.append(int(ranged and weapon_id not in CHARGED_BOWS))
         weapon = search.items.get(weapon_id)
-        base_interval = weapon.attack_speed * 0.6 if weapon else 2.4
+        base_interval = (
+            cast_ticks(weapon_id) * 0.6
+            if option.attack_type == "magic" and not option.powered_attack
+            else weapon.attack_speed * 0.6
+            if weapon
+            else 2.4
+        )
         serp_cost.append(
             (10 * batches * base_interval / duration) * scale_price
             if scale_price is not None

@@ -195,11 +195,15 @@ def enumerate_combat_options(
             else (
                 (_skill_status(snapshot, "attack", 50), "Attack level 50 required"),
                 (
+                    _skill_status(snapshot, "magic", 50),
+                    "Magic level 50 required to wear Iban's staff",
+                ),
+                (
                     evaluate_requirement(snapshot, QuestLeaf(quest_id="underground_pass")).status,
                     "Underground Pass completion is not confirmed",
                 ),
             )
-            if spell == "iban_blast"
+            if spell == "iban_blast" or (weapon is not None and weapon.id in IBAN_STAVES)
             else ()
         )
         status, reasons = _account_status(

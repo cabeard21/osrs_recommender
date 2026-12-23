@@ -11,7 +11,7 @@ from typing import Any
 
 from tracker.gear.compact_acquisition import AcquisitionFacts
 from tracker.gear.compact_states import SLOT_NAMES
-from tracker.gear.revenant import FORMS as REVENANT_FORMS
+from tracker.gear.revenant_acquisition import COPY_MARKETS
 from tracker.gear.running_costs import SPELL_RECIPES, STAFF_RUNES
 from tracker.gear.wilderness_runes import RUNE_IDS
 
@@ -124,13 +124,13 @@ def _pack_copy_adjustments(
     offsets = array("i", [0]) * len(ids)
     bits = array("i", [0]) * len(ids)
     costs = array("q", [0])
-    affected = {REVENANT_FORMS[i].market_id for subset in adjustments for i in subset}
+    affected = {COPY_MARKETS[i] for subset in adjustments for i in subset}
     families: dict[int, list[tuple[int, int]]] = {}
     if affected:
         for index, item in enumerate(ids):
-            form = REVENANT_FORMS.get(item)
-            if form is not None and form.market_id in affected:
-                families.setdefault(form.market_id, []).append((index, item))
+            market = COPY_MARKETS.get(item)
+            if market is not None and market in affected:
+                families.setdefault(market, []).append((index, item))
     for members in families.values():
         for position, (index, _) in enumerate(members):
             offsets[index] = len(costs)

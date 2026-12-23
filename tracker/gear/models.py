@@ -290,7 +290,18 @@ class SalveBonus(GearModel):
     suppresses_slayer: bool
 
 
+class StaffEffect(GearModel):
+    item_id: int = Field(gt=0)
+    accuracy_percent: int = Field(default=0, ge=0)
+    damage_percent: int = Field(default=0, ge=0)
+    cast_ticks: int = Field(gt=0)
+    secondary_hit_percent: int = Field(default=0, ge=0)
+    proc_chance: float = Field(default=0, ge=0, le=1)
+    proc_damage_percent: int = Field(default=0, ge=0)
+
+
 class CombatPerformance(GearModel):
+    staff_effect: StaffEffect | None = None
     vampyre_bonus: VampyreBonus | None = None
     elite_void_ranged_bonus: EliteVoidRangedBonus | None = None
     wilderness_weapon_passive: bool | None = None

@@ -9,7 +9,7 @@ from typing import Any
 
 from tracker.accounts.snapshot import AccountSnapshot
 from tracker.content.requirements import AllOf, QuestLeaf, SkillLeaf
-from tracker.gear.combat import ANCIENT_SPELLS, IBAN_STAVES
+from tracker.gear.combat import ANCIENT_SPELLS, ELEMENTAL_SPELLS, IBAN_STAVES
 from tracker.gear.combat_options import enumerate_combat_options
 from tracker.gear.evaluation import item_problems, purchase_cost
 from tracker.gear.facts import equipment_fact
@@ -17,6 +17,8 @@ from tracker.gear.models import EquipmentDefinition
 from tracker.gear.potions import boosted_levels
 from tracker.gear.revenant_acquisition import copies_available, joint_sources
 from tracker.gear.slayer import MAGIC_DART_STAVES
+from tracker.gear.staff_combat import AHRIM_SLOTS, ahrim_set
+from tracker.gear.staff_reviews import ICE_SCEPTRES, SMOKE_STAVES
 
 # Exact physical forms only. https://oldschool.runescape.wiki/w/Dragon_dagger
 # /Granite_maul, /Granite_maul_(ornate_handle), /Armadyl_godsword and /Voidwaker.
@@ -69,13 +71,10 @@ def reviewed_items(items: Items) -> dict[int, EquipmentDefinition]:
             }
         )
 
-    # https://oldschool.runescape.wiki/w/Ice_ancient_sceptre
     # https://oldschool.runescape.wiki/w/Toxic_blowpipe (charged, Rune darts)
     def magic_or_pipe(i: int) -> EquipmentDefinition:
         item = items[i]
         changes = {"unsupported_effects": (), "requirements_complete": True}
-        if i == 28262:
-            changes["tradeable"] = False
         if i == 12926:
             changes["bonuses"] = item.bonuses.model_copy(update={"ranged_strength": 46})
         return item.model_copy(update=changes)
@@ -84,7 +83,7 @@ def reviewed_items(items: Items) -> dict[int, EquipmentDefinition]:
         **items,
         **{
             i: magic_or_pipe(i)
-            for i in (26241, 26243, 26245, 28262, 12926)
+            for i in (26241, 26243, 26245, 12926)
             if i in items and items[i].requires is not None
         },
         **{i: review(i) for i in (*_DAGGERS, *_MAULS, 11802, 20368, 27690) if i in items},
@@ -190,7 +189,9 @@ def _choices(
     return [i for i in rows if i.id in chosen]
 
 
-def _retain(scored: list[tuple[tuple[float, ...], int, Row]], limit: int) -> list[Row]:
+def _retain(
+    scored: list[tuple[tuple[float, ...], int, Row]], limit: int, magic_spell: str = ""
+) -> list[Row]:
     if len(scored) <= limit:
         return [row for _, _, row in scored]
     orders = [
@@ -199,6 +200,20 @@ def _retain(scored: list[tuple[tuple[float, ...], int, Row]], limit: int) -> lis
     ]
     orders.append(sorted(range(len(scored)), key=lambda j: (scored[j][1], -scored[j][0][0])))
     selected = dict.fromkeys(group[0] for group in orders)
+    if magic_spell:
+        # Preserve one representative of each conditional attack through slot expansion.
+        protected = SMOKE_STAVES if magic_spell in ELEMENTAL_SPELLS else ICE_SCEPTRES
+        seen = set()
+        for j in orders[0]:
+            row = scored[j][2]
+            item_id = row.get("weapon")
+            if item_id in seen:
+                continue
+            if item_id in protected or (
+                item_id in AHRIM_SLOTS["weapon"] and ahrim_set(row.values())
+            ):
+                selected[j] = None
+                seen.add(item_id)
     # Preserve weapon alternatives even where their different distributions have equal means.
     weapons = set()
     for j in orders[0]:
@@ -215,8 +230,24 @@ def _retain(scored: list[tuple[tuple[float, ...], int, Row]], limit: int) -> lis
     return [scored[j][2] for j in list(selected)[:limit]]
 
 
-def _seeds(role: str, slots: Slots, locks: Locks, request: Any) -> Iterator[Row]:
+def _ahrim_seed(slots: Slots, locks: Locks, prices: dict[int, int]) -> Row | None:
+    pieces: Row = {}
+    for slot, forms in AHRIM_SLOTS.items():
+        options = [
+            i.id for i in slots.get(slot, ()) if i.id in forms and locks.get(slot, i.id) == i.id
+        ]
+        if not options:
+            return None
+        pieces[slot] = min(options, key=lambda i: (prices[i], i))
+    return pieces
+
+
+def _seeds(
+    role: str, slots: Slots, locks: Locks, request: Any, prices: dict[int, int]
+) -> Iterator[Row]:
     fixed = {s: i for s, i in locks.items() if i is not None}
+    if role == "magic" and (pieces := _ahrim_seed(slots, locks, prices)):
+        yield {**fixed, **pieces}
     for w in [None, *slots.get("weapon", ())]:
         if not _weapon(role, w, request):
             continue
@@ -255,9 +286,9 @@ def _beam(
             values = rank({role: row})
             if values:
                 scored.append((values, price, row))
-        return _retain(scored, width)
+        return _retain(scored, width, request.spell if role == "magic" else "")
 
-    beam = prune(_seeds(role, slots, locks, request))
+    beam = prune(_seeds(role, slots, locks, request, prices))
     for s in (
         "shield",
         "body",
@@ -348,7 +379,8 @@ def build_pools(
             for role, pool in pools.items()
             if not pool
         ),
-        "Reserve supplies manually. Ammo, runes, charges, poison and set effects omitted. "
+        "Reserve supplies manually. Ammo, runes, charges, poison and set effects other than "
+        "Ahrim's damage proc are omitted. "
         "Enchanted bolt procs are excluded. A charged blowpipe assumes rune darts.",
     ]
     return pools, cost, warnings, valid

@@ -111,6 +111,7 @@ export function CombatOptionSummary({
   const weakness = performance?.elemental_weakness;
   const hopper = performance?.aquanite_hopper;
   const salve = performance?.salve_bonus;
+  const staff = performance?.staff_effect;
   return (
     <>
       <p aria-label="Selected combat configuration">
@@ -118,6 +119,17 @@ export function CombatOptionSummary({
         {spell ? ` · ${spell.replaceAll("_", " ")}` : ""}
       </p>
       {prayerIds && <PrayerSummary ids={prayerIds} catalog={prayerCatalog} />}
+      {staff && (
+        <p aria-label="Staff effect">
+          Cast every {staff.cast_ticks} ticks
+          {(staff.accuracy_percent > 0 || staff.damage_percent > 0) &&
+            ` · ${attackBonusText(staff.accuracy_percent, staff.damage_percent)}`}
+          {staff.secondary_hit_percent > 0 &&
+            ` · Second hit deals ${staff.secondary_hit_percent}% of the first hit, rounded down, one tick later`}
+          {staff.proc_chance > 0 &&
+            ` · Ahrim’s set and Amulet of the damned grant a ${staff.proc_chance * 100}% chance of ${staff.proc_damage_percent}% extra damage`}
+        </p>
+      )}
       {performance?.wilderness_weapon_passive != null && (
         <p aria-label="Wilderness weapon passive">
           {performance.wilderness_weapon_passive

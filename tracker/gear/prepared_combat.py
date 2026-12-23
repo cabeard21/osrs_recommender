@@ -27,6 +27,7 @@ from tracker.gear.powered import base_hit
 from tracker.gear.prayers import PrayerEffects, effects
 from tracker.gear.ranged_numerics import CacheInfo
 from tracker.gear.ranged_resources import HUNTER_SPEAR, ranged_damage_type
+from tracker.gear.staff_combat import cast_ticks
 
 
 class AttackKey(NamedTuple):
@@ -193,9 +194,7 @@ def _prepare(key: AttackKey) -> PreparedAttack:
         weakness_percent=key.weakness_percent,
         weakness_hit=base * key.weakness_percent // 100 if applied else 0,
         defence_roll=(key.target_level + 9) * (key.target_bonus + 64),
-        speed=(key.speed if key.powered_attack is not None else 5)
-        if magical
-        else (max(1, key.speed - 1) if ranged and key.stance == "rapid" else key.speed),
+        speed=max(1, key.speed - 1) if ranged and key.stance == "rapid" else key.speed,
         pattern="single" if magical else key.pattern,
         armour=0 if magical else key.armour,
         damage_cap=key.damage_cap,
@@ -381,7 +380,11 @@ class PreparedCombat:
             powered_attack,
             weapon.powered_attack_model if weapon else None,
             weapon.powered_attack_base_max_hit if weapon else None,
-            weapon.attack_speed if weapon else 4,
+            cast_ticks(weapon.id if weapon else None)
+            if style == "magic" and powered_attack is None
+            else weapon.attack_speed
+            if weapon
+            else 4,
             weapon.attack_pattern if weapon else "single",
             levels[style if style in {"magic", "ranged"} else "attack"],
             levels.get("ranged" if style == "ranged" and not strength_ranged else "strength", 0),

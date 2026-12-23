@@ -565,6 +565,15 @@ export interface CombatPerformance {
     application_chance: number;
     limitations: string[];
   } | null;
+  staff_effect?: {
+    item_id: number;
+    cast_ticks: number;
+    accuracy_percent: number;
+    damage_percent: number;
+    secondary_hit_percent: number;
+    proc_chance: number;
+    proc_damage_percent: number;
+  } | null;
   dragonbane_bonus?: {
     item_id: number;
     accuracy_percent: number;
