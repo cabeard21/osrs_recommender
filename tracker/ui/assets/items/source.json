@@ -6850,6 +6850,51 @@
       "source": "https://static.runelite.net/cache/item/icon/33031.png",
       "retrieved_on": "2026-12-27",
       "sha256": "6a78e17d01880d6b79f121d3dc46a8e2debe81c36c36d0c8b53fc7cef55f5402"
+    },
+    "839": {
+      "source": "https://static.runelite.net/cache/item/icon/839.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "014f03cff71916596d8e2536a051e5a552bc3bd1d4d80aea311adf642e3bd9a7"
+    },
+    "845": {
+      "source": "https://static.runelite.net/cache/item/icon/845.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "ff604bbbec284333ecf24f3abc137d323318c0f2382bd3924eeef3d79b0b53cb"
+    },
+    "847": {
+      "source": "https://static.runelite.net/cache/item/icon/847.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "19967e9a466bde2f6db5ec296d4bc819b4a47166f849bc0c207cf6ab2feeec46"
+    },
+    "851": {
+      "source": "https://static.runelite.net/cache/item/icon/851.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "3a1d1d19e61a6befcd8e71b82cc6a19f715d9662e0e46496e5c0f28205d16aad"
+    },
+    "855": {
+      "source": "https://static.runelite.net/cache/item/icon/855.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "8a391a83df6d0ee58327ffb182a687a766653aed2a3765cbda9e5569780604ea"
+    },
+    "859": {
+      "source": "https://static.runelite.net/cache/item/icon/859.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "e08d12929c82e818caca2d393f07cd2b33cf5e741f6f032a0e947ee2514da6a5"
+    },
+    "10280": {
+      "source": "https://static.runelite.net/cache/item/icon/10280.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "ab90e1b4538eb37b18096874755a34c3bf50320ff0177b83711dc20a3327fd0c"
+    },
+    "10282": {
+      "source": "https://static.runelite.net/cache/item/icon/10282.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "f88d392b250905f3f2d44d1887e563ccd098048489c9765ca0b65432b4029492"
+    },
+    "10284": {
+      "source": "https://static.runelite.net/cache/item/icon/10284.png",
+      "retrieved_on": "2026-12-27",
+      "sha256": "74a42ebb587267d2277ba996f9f49e5363903d9f54dd3d06aff530c0d3717b53"
     }
   }
 }
