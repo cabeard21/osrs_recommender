@@ -278,6 +278,11 @@ class VampyreBonus(GearModel):
     ring_charge_probability: float = Field(ge=0, le=1)
 
 
+class CrystalArmourBonus(GearModel):
+    accuracy_percent: int = Field(gt=0, le=30)
+    damage_percent: float = Field(gt=0, le=15)
+
+
 class EliteVoidRangedBonus(GearModel):
     accuracy_percent: int = 10
     strength_percent: float = 12.5
@@ -303,6 +308,7 @@ class StaffEffect(GearModel):
 class CombatPerformance(GearModel):
     staff_effect: StaffEffect | None = None
     vampyre_bonus: VampyreBonus | None = None
+    crystal_armour_bonus: CrystalArmourBonus | None = None
     elite_void_ranged_bonus: EliteVoidRangedBonus | None = None
     wilderness_weapon_passive: bool | None = None
     size_damage_bonus: SizeDamagePerformance | None = None

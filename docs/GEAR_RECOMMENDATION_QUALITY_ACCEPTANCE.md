@@ -2,6 +2,9 @@
 
 Assessment: October 27, 2026, America/Chicago; calculations at **2026-10-28 02:14:30.010365 UTC**. Scope: current development checkout after Catalog Coverage Phases 1 and 2, evaluated against the latest available authoritative account. No implementation, production cutover, search-limit change, deployment or account modification.
 
+The [crystal equipment update](GEAR_HIGH_IMPACT_COVERAGE.md#subsequent-crystal-equipment-support)
+supersedes the Crystal bow and armour blockers in this historical assessment.
+
 ## Decision and highest-value corrections
 
 **Defer Milestone 6 production cutover.** The optimizer produces legal, useful ordinary-attack starting loadouts for this account, especially Ranged and standard-spell Magic. It does not yet consistently return the best readily available supported choices: exact checks demonstrate better already-owned Single melee and constrained joint configurations. Additional purchase budgets currently produce no purchases, and metadata gaps prevent a reliable survey of common upgrades. Packaging also blocks a clean-image cutover.

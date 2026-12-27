@@ -550,6 +550,10 @@ export interface VampyreBonus {
   hit_cap: 10 | null;
 }
 export interface CombatPerformance {
+  crystal_armour_bonus?: {
+    accuracy_percent: number;
+    damage_percent: number;
+  } | null;
   vampyre_bonus?: VampyreBonus | null;
   elite_void_ranged_bonus?: {
     accuracy_percent: number;

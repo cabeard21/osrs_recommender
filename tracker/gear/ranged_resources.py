@@ -5,11 +5,18 @@ Hunter spear: https://oldschool.runescape.wiki/w/Hunter%27s_spear
 Exact forms only: stackability also describes reusable ranged equipment.
 """
 
+from tracker.gear.crystal import BOWS as CRYSTAL_BOWS
+from tracker.gear.crystal import CORRUPTED
 from tracker.gear.models import EquipmentDefinition
 from tracker.gear.revenant import CHARGED_BOWS
 from tracker.gear.vampyres import BLISTERWOOD_STAKE
 
 HUNTER_SPEAR = 29305
+
+# Internal arrows determine defence and bypass Ava's devices. Only finite
+# weapons need a charge observation, and only revenant forms consume ether.
+INTERNAL_BOWS = CHARGED_BOWS | CRYSTAL_BOWS
+FINITE_BOWS = INTERNAL_BOWS - CORRUPTED
 
 DART_IDS = frozenset(
     {
@@ -62,8 +69,8 @@ CONSUMABLE_WEAPON_IDS = DART_IDS | THROWN_IDS
 
 
 def ranged_damage_type(weapon: EquipmentDefinition | None) -> str:
-    """Defence category also accounts for ether bows' internal standard arrows."""
-    if weapon is not None and weapon.id in CHARGED_BOWS:
+    """Defence category also accounts for internally supplied standard arrows."""
+    if weapon is not None and weapon.id in INTERNAL_BOWS:
         return "standard"
     if weapon is None or not weapon.ammo_for:
         return "light"

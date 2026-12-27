@@ -12,6 +12,8 @@ from tracker.gear.bolts_catalog import CROSSBOWS
 from tracker.gear.combat import ANCIENT_SPELLS, ELEMENTAL_SPELLS
 from tracker.gear.combat_options import CombatOption, ancient_spell_problem
 from tracker.gear.compact_states import SLOT_NAMES
+from tracker.gear.crystal import BOWS as CRYSTAL_BOWS
+from tracker.gear.crystal_bonus import POINTS as CRYSTAL_POINTS
 from tracker.gear.demonbane import SPELLS as DEMONBANE_SPELLS
 from tracker.gear.demonbane import WEAPON_BONUSES
 from tracker.gear.dragonbane import BONUSES as DRAGONBANE_BONUSES
@@ -311,6 +313,8 @@ def pack(search: Any) -> dict[str, Any]:
             ("purging_staff", 0),
             ("scorching_bow", 0),
             ("leafy_weapon", 0),
+            ("crystal_bow", 0),
+            ("crystal_points", 0),
             ("elite_void_piece", 0),
             ("broad_ammo", 0),
             ("seeking_ammo", 0),
@@ -335,6 +339,8 @@ def pack(search: Any) -> dict[str, Any]:
             "purging_staff": int(item_id == 29594),
             "scorching_bow": int(item_id == 29591),
             "leafy_weapon": 2 if item_id == 20727 else int(item_id in {4158, 11902}),
+            "crystal_bow": int(item_id in CRYSTAL_BOWS),
+            "crystal_points": CRYSTAL_POINTS.get(item_id, 0),
             "elite_void_piece": int(
                 (item.slot == "head" and item_id in RANGER_HELMS)
                 or (item.slot == "body" and item_id in ELITE_TOPS)

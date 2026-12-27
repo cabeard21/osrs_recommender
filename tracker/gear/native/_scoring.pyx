@@ -267,6 +267,8 @@ cdef class ScoringContext:
         self.silver_poison = packed["silver_poison"]
         self.target_poisonable = packed["target_poisonable"]
         self.efaritay = packed["efaritay"]
+        self.crystal_bow = packed["crystal_bow"]
+        self.crystal_points = packed["crystal_points"]
         self.elite_void_piece = packed["elite_void_piece"]
         self.size_damage_per_size = packed["size_damage_per_size"]
         self.size_damage_max_size = packed["size_damage_max_size"]
@@ -436,6 +438,10 @@ cdef class ScoringContext:
         else:
             ammo_ok = True
         gear.ammo_ok = ammo_ok
+        gear.crystal_points = 0
+        if self.crystal_bow[weapon]:
+            gear.crystal_points = (self.crystal_points[slots[3]] + self.crystal_points[slots[6]]
+                                   + self.crystal_points[slots[7]])
         gear.elite_void_ranged = (self.elite_void_piece[slots[3]] and self.elite_void_piece[slots[6]]
                                   and self.elite_void_piece[slots[7]] and self.elite_void_piece[slots[8]])
 
@@ -606,6 +612,9 @@ cdef class ScoringContext:
                     maximum = floor_div(maximum * 7, 6)
                     attack = floor_div(attack * 7, 6)
             else:
+                if prepared.crystal_points:
+                    attack = floor_div(attack * (20 + prepared.crystal_points), 20)
+                    maximum = floor_div(maximum * (40 + prepared.crystal_points), 40)
                 if salve >= 3:
                     attack = floor_div(attack * salve_num, salve_den)
                 elif task_bonus == 2:

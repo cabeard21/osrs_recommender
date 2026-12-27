@@ -55,6 +55,7 @@ const selected: JointSolutionDTO = {
 };
 
 const names: Record<number, string> = {
+  23983: "Crystal bow",
   28583: "Warped sceptre",
   28585: "Warped sceptre (charged)",
   27662: "Accursed sceptre (uncharged)",
@@ -71,6 +72,50 @@ function itemById(id: number): Item | undefined {
     requirement: "",
   };
 }
+
+it("shows unknown crystal upkeep on owned gear without suggesting a purchase", () => {
+  const bow = {
+    ...preparation,
+    source_item_id: 23983,
+    usable_item_id: 23983,
+    market_item_id: null,
+    charging_required: false,
+    message: "Remaining charges and recharge cost are unknown.",
+  };
+  render(
+    <AcquisitionChecklist
+      solution={{
+        ...selected,
+        loadouts: {
+          boss: {
+            ...loadout,
+            equipment: { weapon: bow.usable_item_id },
+            preparations: [bow],
+          },
+        },
+        purchases: [],
+        purchase_cost_gp: 0,
+        carried_item_ids: [bow.usable_item_id],
+        running_cost: {
+          status: "unavailable",
+          gp_per_attack: null,
+          gp_per_damage: null,
+          gp_per_hour: null,
+          reasons: [bow.message],
+          resources: [],
+        },
+      }}
+      roles={roles.slice(0, 1)}
+      itemById={itemById}
+      selectionKey="crystal"
+    />,
+  );
+  const prepare = screen.getByRole("region", { name: "Prepare" });
+  expect(prepare).toHaveTextContent("Crystal bow (#23983)");
+  expect(prepare).toHaveTextContent(bow.message);
+  expect(screen.getByText("Unavailable")).toBeVisible();
+  expect(screen.queryByText(/0 GP\/hour/)).toBeNull();
+});
 
 it("lists a shared purchase and preparation once, using the exact market and equipped forms", async () => {
   const user = userEvent.setup();

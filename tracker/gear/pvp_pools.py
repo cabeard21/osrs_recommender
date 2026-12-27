@@ -11,6 +11,7 @@ from tracker.accounts.snapshot import AccountSnapshot
 from tracker.content.requirements import AllOf, QuestLeaf, SkillLeaf
 from tracker.gear.combat import ANCIENT_SPELLS, ELEMENTAL_SPELLS, IBAN_STAVES
 from tracker.gear.combat_options import enumerate_combat_options
+from tracker.gear.crystal import FORMS as CRYSTAL_FORMS
 from tracker.gear.evaluation import item_problems, purchase_cost
 from tracker.gear.facts import equipment_fact
 from tracker.gear.models import EquipmentDefinition
@@ -80,7 +81,8 @@ def reviewed_items(items: Items) -> dict[int, EquipmentDefinition]:
         return item.model_copy(update=changes)
 
     return {
-        **items,
+        # PvP uses its own damage model without crystal armour multipliers.
+        **{i: item for i, item in items.items() if i not in CRYSTAL_FORMS},
         **{
             i: magic_or_pipe(i)
             for i in (26241, 26243, 26245, 12926)

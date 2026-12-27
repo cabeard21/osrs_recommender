@@ -13,7 +13,7 @@ from typing import Any
 
 from tracker.content.loader import Content
 from tracker.content.requirements import AllOf, MembersLeaf, SkillLeaf
-from tracker.gear import staff_reviews
+from tracker.gear import crystal, staff_reviews
 from tracker.gear.bolts_catalog import REQUIREMENTS as BOLT_REQUIREMENTS
 from tracker.gear.bolts_catalog import REVISION as BOLT_REVISION
 from tracker.gear.bolts_catalog import TRADEABLE as BOLT_TRADEABLE
@@ -242,6 +242,9 @@ def load_catalog(
         supplemental = camo_rows()
         rows = [*rows, *supplemental]
         weight_payload += json.dumps((CAMO_FORMS, supplemental), sort_keys=True).encode()
+    crystal_rows = crystal.supplemental_rows(rows)
+    rows = [*rows, *crystal_rows]
+    weights = {**weights, **{row["id"]: weights.get(23983, {}) for row in crystal_rows}}
     by_id = {row["id"]: row for row in rows}
     if len(by_id) != len(rows):
         raise ValueError("Duplicate physical equipment ID")
@@ -299,6 +302,7 @@ def load_catalog(
         row = golembane_review(row)
         row = vampyre_review(row)
         row = void_ranged_review(row)
+        row = crystal.apply_review(row)
         row = staff_reviews.apply_review(row)
         if row["id"] == 12931:
             if row["slot"] != "head" or row["name"] != "Serpentine helm":
@@ -393,6 +397,8 @@ def load_catalog(
             requirement = vampyre_requirement(row["id"])
         if row["id"] in VOID_RANGED_FORMS:
             requirement = void_ranged_requirement(row["id"])
+        if row["id"] in crystal.FORMS:
+            requirement = crystal.requirement(row["id"])
         staff_form = staff_reviews.FORMS.get(row["id"])
         if staff_form is not None:
             requirement = staff_reviews.requirement(row["id"])
@@ -409,6 +415,7 @@ def load_catalog(
                     entries
                     or staff_form is not None
                     or row["id"] in VAMPYRE_FORMS
+                    or row["id"] in crystal.FORMS
                     or row["id"] in VOID_RANGED_FORMS
                     or row["id"] in DRAGONBANE_FORMS
                     or row["id"] in GOLEMBANE_FORMS
@@ -430,7 +437,9 @@ def load_catalog(
                     staff_form.tradeable
                     if staff_form is not None
                     else False
-                    if row["id"] in {12931, COLOSSAL_BLADE} or row["id"] in SALVE_FORMS
+                    if row["id"] in {12931, COLOSSAL_BLADE}
+                    or row["id"] in SALVE_FORMS
+                    or row["id"] in crystal.FORMS
                     else row["id"] in DRAGONBANE_TRADEABLE
                     if row["id"] in DRAGONBANE_FORMS
                     else row["id"] in GOLEMBANE_TRADEABLE
@@ -516,6 +525,7 @@ def load_catalog(
             + GOLEMBANE_REVISION
             + VAMPYRE_REVISION
             + VOID_RANGED_REVISION
+            + crystal.REVISION
             + SIZE_DAMAGE_REVISION
             + json.dumps(sorted(REVIEWED_POWERED_TRADEABLE)).encode()
             + json.dumps(dict(DOUBLE_ATTACKS), sort_keys=True).encode()
@@ -546,6 +556,7 @@ def load_catalog(
             + GOLEMBANE_REVISION
             + VAMPYRE_REVISION
             + VOID_RANGED_REVISION
+            + crystal.REVISION
             + SIZE_DAMAGE_REVISION
             + json.dumps(sorted(REVIEWED_POWERED_TRADEABLE)).encode()
             + json.dumps(dict(DOUBLE_ATTACKS), sort_keys=True).encode()
