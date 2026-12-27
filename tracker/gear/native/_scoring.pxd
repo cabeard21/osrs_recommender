@@ -19,6 +19,7 @@ cdef struct PreparedGear:
     bint legal
     bint ammo_ok
     bint elite_void_ranged
+    int crystal_points
 
 cdef class ScoringContext:
     cdef readonly int item_count, role_count
@@ -38,7 +39,7 @@ cdef class ScoringContext:
     cdef int[::1] leafy_weapon, broad_ammo, seeking_ammo, target_leafy
     cdef int[::1] vampyre_rule_offset, vampyre_rules, silver_bolts, efaritay
     cdef int[::1] silver_poison, target_poisonable
-    cdef int[::1] elite_void_piece
+    cdef int[::1] elite_void_piece, crystal_bow, crystal_points
     cdef int[::1] size_damage_per_size, size_damage_max_size, target_size
     cdef int[::1] status_kind, status_duration, halberd, serpentine
     cdef int[::1] dragonbane_accuracy, dragonbane_damage

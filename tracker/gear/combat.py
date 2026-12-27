@@ -14,6 +14,8 @@ from typing import Any, Literal, NamedTuple
 from tracker.gear import hopper, staff_combat
 from tracker.gear import vampyre_combat as vamp
 from tracker.gear.bolts import expected_bolt_damage
+from tracker.gear.crystal import BOWS as CRYSTAL_BOWS
+from tracker.gear.crystal_bonus import POINTS as CRYSTAL_POINTS
 from tracker.gear.defensive_rolls import player_defence_rolls, raw_player_defence_rolls
 from tracker.gear.demonbane import SPELLS as DEMONBANE_SPELLS
 from tracker.gear.demonbane import WEAPON_BONUSES
@@ -27,6 +29,7 @@ from tracker.gear.models import (
     BoltPerformance,
     CombatPerformance,
     CombatTarget,
+    CrystalArmourBonus,
     DemonbaneBonus,
     DragonbaneBonus,
     ElementalAmuletBonus,
@@ -447,6 +450,9 @@ def _evaluate_prepared(
         include_defence=include_defence,
         _constants=constants,
         _cached_ranged=cached_ranged,
+        crystal_points=sum(CRYSTAL_POINTS.get(i.id, 0) for i in equipment)
+        if style == "ranged" and weapon and weapon.id in CRYSTAL_BOWS
+        else 0,
         elite_void=bool(
             style == "ranged"
             and selected_head
@@ -585,6 +591,7 @@ def _calculate(
     seeking: bool = False,
     status_duration: int = 60,
     vampyre: vamp.VampyreRule | None = None,
+    crystal_points: int = 0,
     elite_void: bool = False,
     poison_severity: int | None = None,
     ahrim: bool = False,
@@ -723,6 +730,7 @@ def _calculate(
         or demon_spell
         or holy_water
         or elite_void
+        or crystal_points
         or dragon_damage
         or golem_damage
         or (style == "magic" and wilderness_weapon_passive)
@@ -740,7 +748,13 @@ def _calculate(
         else None
     )
     cached_ranged = cached_ranged and not (
-        weapon_percent or holy_water or dragon_damage or vampyre or poison_severity or elite_void
+        weapon_percent
+        or holy_water
+        or dragon_damage
+        or vampyre
+        or poison_severity
+        or elite_void
+        or crystal_points
     )
     if cached_ranged:
         observer = ranged_observer()
@@ -973,6 +987,11 @@ def _calculate(
     if holy_water:
         assert weapon is not None
         max_hit = floor(0.5 + (levels["ranged"] + 10) * (weapon.bonuses.ranged_strength + 64) / 640)
+    # Wiki DPS calculator PlayerVsNPCCalc: round both crystal modifiers before
+    # applying the imbued Slayer helmet or Salve amulet multiplier.
+    if crystal_points:
+        attack = attack * (20 + crystal_points) // 20
+        max_hit = max_hit * (40 + crystal_points) // 40
     additive_task_damage = task_damage == (23, 20)
     if style != "magic" and not cached_ranged:
         if not holy_water:
@@ -1299,6 +1318,11 @@ def _calculate(
         if staff_id and (smoke_bonus or ahrim or staff_id == staff_combat.HARMONISED)
         else None,
         vampyre_bonus=vampyre.report(charge_probability or 0) if vampyre else None,
+        crystal_armour_bonus=CrystalArmourBonus(
+            accuracy_percent=5 * crystal_points, damage_percent=2.5 * crystal_points
+        )
+        if crystal_points
+        else None,
         elite_void_ranged_bonus=EliteVoidRangedBonus() if elite_void else None,
         wilderness_weapon_passive=wilderness_weapon_passive,
         size_damage_bonus=SizeDamagePerformance(

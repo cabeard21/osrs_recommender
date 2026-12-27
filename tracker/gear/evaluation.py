@@ -12,6 +12,8 @@ from tracker.domain.types import UnlockState
 from tracker.estimation.prices import PriceRecord
 from tracker.gear.combat import evaluate_loadout
 from tracker.gear.compact_states import EquipmentState
+from tracker.gear.crystal import FORMS as CRYSTAL_FORMS
+from tracker.gear.crystal import INACTIVE as INACTIVE_CRYSTAL
 from tracker.gear.facts import equipment_fact, hypothetical_snapshot
 from tracker.gear.models import CombatPerformance, EquipmentDefinition
 from tracker.gear.staff_selection import EXACT_FORMS
@@ -191,6 +193,8 @@ def item_problems(item_id: int, fact: Mapping[str, Any], request: Any) -> tuple[
     """The optimizer's unchanged access policy, with concrete exclusions applied first."""
     if item_id in request.excluded_item_ids:
         return (f"Physical item {item_id} is excluded.",)
+    if item_id in INACTIVE_CRYSTAL:
+        return ("Inactive crystal equipment requires charging. Select the usable form.",)
     preparation = fact.get("preparation") or {}
     if preparation.get("source_item_id") in request.excluded_item_ids:
         return ("Preparation source is excluded.",)
@@ -207,7 +211,7 @@ def item_problems(item_id: int, fact: Mapping[str, Any], request: Any) -> tuple[
         return (f"Physical item {item_id} is not observed owned.",)
     if item_id in request.assumed_item_ids:
         return ()
-    if item_id in EXACT_FORMS:
+    if item_id in EXACT_FORMS or item_id in CRYSTAL_FORMS:
         return (f"Physical form {item_id} requires ownership or an explicit item assumption.",)
     if getattr(request, "include_untradeables", False) and fact["acquisition"] == "untradeable":
         prerequisite = fact.get("acquisition_requirement")

@@ -1,11 +1,14 @@
-"""Protect complete vampyre attack combinations and Elite Void ranged equipment."""
+"""Protect attack combinations whose benefits require multiple equipment slots."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from itertools import combinations
 from typing import TYPE_CHECKING
 
 from tracker.content.schema import ItemSlot
+from tracker.gear.crystal import BASIC, BODIES, BOWS, HELMS, LEGS
+from tracker.gear.crystal import FORMS as CRYSTAL_FORMS
 from tracker.gear.staff_selection import ahrim_seed, staff_candidates
 from tracker.gear.vampyre_combat import target_tier
 from tracker.gear.vampyres import (
@@ -52,9 +55,66 @@ def elite_void_seed(search: _Search, roles: tuple[RoleConfig, ...]) -> dict[str,
     return equipment
 
 
+def crystal_seeds(
+    search: _Search, roles: tuple[RoleConfig, ...], *, best_only: bool
+) -> list[dict[str, int]]:
+    """Try each armour subset once, independently of colours and weapon choices."""
+    if not any(role.style == "ranged" for role in roles):
+        return []
+    locks = [{**search.request.locks, **role.locks} for role in roles]
+    if any(row.get("shield") is not None for row in locks):
+        return []
+
+    def available(slot: ItemSlot, forms: frozenset[int]) -> int | None:
+        return min(
+            (
+                i
+                for i in forms
+                if i in search.eligible and all(row.get(slot, i) == i for row in locks)
+            ),
+            key=search.budget_item_rank,
+            default=None,
+        )
+
+    bow = available("weapon", BOWS - BASIC) or available("weapon", BASIC)
+    if bow is None:
+        return []
+    slots: dict[ItemSlot, frozenset[int]] = {"body": BODIES, "legs": LEGS, "head": HELMS}
+    armour: dict[str, int] = {
+        slot: i for slot, forms in slots.items() if (i := available(slot, forms))
+    }
+    if not armour:
+        return []
+    task = any(r.style == "ranged" and r.on_slayer_task for r in roles)
+    if task:
+        masks = frozenset(i for i, item in search.eligible.items() if item.slayer_bonus == "all")
+        mask = available("head", masks)
+    else:
+        mask = None
+    partial = {s: i for s, i in armour.items() if s != "head"}
+    slayer = {**partial, "head": mask} if mask and partial else {}
+    if best_only:
+        # Joint searches only expand a handful of weapon choices per role.
+        weapon = {"weapon": bow} if len(roles) == 1 else {}
+        return [{**weapon, **(slayer or armour)}]
+    return [
+        *(
+            dict(parts)
+            for n in range(1, len(armour) + 1)
+            for parts in combinations(armour.items(), n)
+        ),
+        *([slayer] if slayer else []),
+    ]
+
+
 def contextual_candidates(search: _Search, slot: ItemSlot, ordered: Sequence[int]) -> list[int]:
     staff = staff_candidates(search, slot, ordered)
-    return list(dict.fromkeys([*staff, *_other_candidates(search, slot, ordered)]))
+    crystal = (
+        [i for i in ordered if i in CRYSTAL_FORMS]
+        if any(r.style == "ranged" for r in search.request.roles)
+        else []
+    )
+    return list(dict.fromkeys([*staff, *crystal, *_other_candidates(search, slot, ordered)]))
 
 
 def _other_candidates(search: _Search, slot: ItemSlot, ordered: Sequence[int]) -> list[int]:
@@ -127,6 +187,7 @@ def attack_seeds(
     ahrim = ahrim_seed(search, roles)
     if ahrim:
         seeds = [*seeds, ahrim]
+    seeds = [*seeds, *crystal_seeds(search, roles, best_only=best_only)]
     if elite:
         return [
             *seeds,

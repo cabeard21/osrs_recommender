@@ -10,8 +10,7 @@ from tracker.gear.ammo import cape_recovery_rate
 from tracker.gear.ammo_armour import COMPATIBLE_BODIES, INTERFERING_BODIES
 from tracker.gear.compact_costs import CostEvaluator
 from tracker.gear.halberd_charging import cost_context
-from tracker.gear.ranged_resources import THROWN_IDS
-from tracker.gear.revenant import CHARGED_BOWS
+from tracker.gear.ranged_resources import INTERNAL_BOWS, THROWN_IDS
 from tracker.gear.running_costs import UNPRICED_REPAIRS
 from tracker.gear.staff_combat import cast_ticks
 
@@ -63,8 +62,8 @@ def pack_costs(search: Any, scoring: Any) -> CostData:
         duration = getattr(configured, "fight_duration_seconds", 60)
         batches = 1 + (duration * 5 - 1) // 270
         ranged = option.attack_type in {"ranged", "light", "standard", "heavy"}
-        # Internally supplied bows use their pre-priced ether recipe for every shot.
-        option_kind.append(int(ranged and weapon_id not in CHARGED_BOWS))
+        # Internal arrows use the weapon recipe, independent of ammunition and cape.
+        option_kind.append(int(ranged and weapon_id not in INTERNAL_BOWS))
         weapon = search.items.get(weapon_id)
         base_interval = (
             cast_ticks(weapon_id) * 0.6

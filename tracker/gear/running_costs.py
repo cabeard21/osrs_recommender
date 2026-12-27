@@ -15,6 +15,9 @@ from typing import Any
 
 from tracker.estimation.prices import PriceRecord, resolve_price
 from tracker.gear.ammo import recovery_rate
+from tracker.gear.crystal import ARMOUR as CRYSTAL_ARMOUR
+from tracker.gear.crystal import BOWS as CRYSTAL_BOWS
+from tracker.gear.crystal import CORRUPTED
 from tracker.gear.halberd_charging import CrystalChargingPolicy
 from tracker.gear.hopper import PROC_CHANCE
 from tracker.gear.hopper import active as hopper_active
@@ -37,9 +40,17 @@ from tracker.gear.tomes import ASSUMPTION as TOME_ASSUMPTION
 from tracker.gear.tomes import MARKET_FORMS as TOME_MARKET_FORMS
 from tracker.gear.void_ranged import BLOOD_MOON_ARMOUR
 
-COST_MODEL_VERSION = "ordinary-resource-cost-v12-staves"
+COST_MODEL_VERSION = "ordinary-resource-cost-v13-crystal"
 UNPRICED_REPAIRS = MappingProxyType(
     {
+        **dict.fromkeys(
+            CRYSTAL_BOWS - CORRUPTED,
+            "Crystal weapon charges remaining and recharge costs are unknown.",
+        ),
+        **dict.fromkeys(
+            CRYSTAL_ARMOUR,
+            "Crystal armour charges remaining and upkeep from incoming hits are unknown.",
+        ),
         **dict.fromkeys(
             AHRIM_STAVES | AHRIM_HOODS | AHRIM_TOPS | AHRIM_SKIRTS,
             "Ahrim's equipment degradation and repair costs have not been reviewed.",
@@ -275,6 +286,7 @@ def evaluate_running_cost(
         or demonbane_cost
         or (vampyre_target and ring is not None and ring.id == EFARITAYS_AID)
         or (weapon is not None and weapon.id in REVENANT_FORMS)
+        or (weapon is not None and weapon.id in CRYSTAL_BOWS)
         or (weapon is not None and weapon.id in RUNE_SAVE_CHANCE)
         or any(i.id in {23987, 12931} for i in equipment.values())
     ):

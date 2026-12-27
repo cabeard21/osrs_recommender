@@ -251,7 +251,9 @@ export function ConfigurationPanel() {
             </p>
             <p>
               Obtain eligible untradeables separately. Item requirements still
-              apply.
+              apply. Crystal bows and crystal armour require the exact active
+              item. To try gear you don’t own, select Hypothetical access and
+              assume the usable item. Seeds and inactive forms do not count.
             </p>
           </details>
         </section>

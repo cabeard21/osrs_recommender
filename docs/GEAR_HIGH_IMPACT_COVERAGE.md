@@ -5,6 +5,27 @@ Assessment: October 27, 2026, America/Chicago. This is a targeted continuation o
 [Catalog Phase 2](GEAR_CATALOG_COVERAGE_PHASE_2.md), and the independent
 [search correction experiment](GEAR_SEARCH_QUALITY_CORRECTION.md).
 
+## Subsequent crystal equipment support
+
+The standard Gear optimizer now supports the active Crystal bow (23983),
+new bow (24123), charged Bow of Faerdhinen (25865), corrupted Bowfa (25867),
+active crystal armour and reviewed main-game recolours. The historical
+assessment below predates this change. PvP remains outside this review.
+
+Use the exact observed item or select **Hypothetical access** and assume the
+usable ID. The unowned untradeables option cannot supply these items. Equip
+requirements still apply. Seeds and inactive forms never fund a conversion.
+
+Both bows use standard ranged defence without ammunition. Helm, body and legs
+respectively add 5%, 15% and 10% accuracy and half those percentages in damage.
+Apply the summed bonus before Slayer or Salve, rounding down at each step.
+The optional `performance.crystal_armour_bonus` reports both percentages.
+See the [Wiki calculator](https://github.com/weirdgloop/osrs-dps-calc/blob/69eb3b45194c34c35a7f6aa976baea4f9b925ac4/src/lib/PlayerVsNPCCalc.ts#L738-L743).
+
+Finite charges are assumed available for DPS. Recharge and armour upkeep are
+unknown, so these setups cannot supply a priced GP-per-damage point. Corrupted
+bows consume no weapon charges. Other equipment costs still apply.
+
 ## Scope and evidence
 
 Ten exact physical items receive independent ordinary-effects review. Seven new

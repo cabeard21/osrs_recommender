@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 from tracker.estimation.prices import PriceRecord, ResolvedPrice, resolve_price
 from tracker.gear.ammo import recovery_rate
+from tracker.gear.crystal import BOWS as CRYSTAL_BOWS
 from tracker.gear.halberd_charging import CrystalChargingPolicy
 from tracker.gear.hopper import PROC_CHANCE
 from tracker.gear.hopper import active as hopper_active
@@ -531,6 +532,9 @@ class CostEvaluator:
         self, equipment: Mapping[str, EquipmentDefinition]
     ) -> tuple[tuple[Resource, ...], tuple[str, ...]]:
         weapon = equipment.get("weapon")
+        if weapon and weapon.id in CRYSTAL_BOWS:
+            # No external ammunition. repair_limitations covers finite charges.
+            return (), ()
         if weapon and weapon.id == 732:
             return (self.resource(732, weapon.name, 1),), ()
         ammo = equipment.get("ammunition") if weapon and weapon.ammo_for else weapon

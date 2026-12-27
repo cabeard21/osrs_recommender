@@ -21,8 +21,8 @@ from tracker.gear.facts import observed_ownership
 from tracker.gear.models import EquipmentDefinition
 from tracker.gear.powered import review as powered_review
 from tracker.gear.powered import supports_powered
-from tracker.gear.ranged_resources import ranged_damage_type
-from tracker.gear.revenant import CHARGED_AUTOCAST, CHARGED_BOWS, CHARGED_MACES
+from tracker.gear.ranged_resources import FINITE_BOWS, ranged_damage_type
+from tracker.gear.revenant import CHARGED_AUTOCAST, CHARGED_MACES
 from tracker.gear.slayer import MAGIC_DART_STAVES
 
 MELEE_TYPES = frozenset({"stab", "slash", "crush"})
@@ -147,7 +147,7 @@ def enumerate_combat_options(
                 availability=status,
                 reasons=reasons,
                 ammunition=_ammunition_status(snapshot, weapon),
-                charges="unknown" if weapon.id in CHARGED_BOWS else "not_applicable",
+                charges="unknown" if weapon.id in FINITE_BOWS else "not_applicable",
             )
             for attack, stance in weapon.attack_profiles
             if attack == "ranged" and stance in RANGED_STANCES

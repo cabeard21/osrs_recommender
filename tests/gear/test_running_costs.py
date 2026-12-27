@@ -216,6 +216,7 @@ def test_real_eligible_ranged_options_have_costs(weapon_id, ammo_type, expected_
 def test_all_supported_ranged_consumption_is_reviewed(policy):
     from tracker.content.loader import load_content
     from tracker.gear.catalog import load_catalog
+    from tracker.gear.crystal import BOWS, CORRUPTED
     from tracker.gear.support import project_catalog
 
     catalog = project_catalog(load_catalog(load_content()), policy)
@@ -238,8 +239,13 @@ def test_all_supported_ranged_consumption_is_reviewed(policy):
                 prices(**{str(resource.id): 10, "21820": 10}),
                 NOW,
             )
+            if weapon.id in BOWS - CORRUPTED:
+                assert result["status"] == "unavailable"
+                assert result["gp_per_attack"] is None
+                assert "recharge" in result["reasons"][0]
+                continue
             assert result["status"] == "known", (weapon.name, result["reasons"])
-            assert result["gp_per_attack"] == 10
+            assert result["gp_per_attack"] == (0 if weapon.id in CORRUPTED else 10)
 
 
 @pytest.mark.parametrize(

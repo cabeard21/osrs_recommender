@@ -112,6 +112,7 @@ export function CombatOptionSummary({
   const hopper = performance?.aquanite_hopper;
   const salve = performance?.salve_bonus;
   const staff = performance?.staff_effect;
+  const crystal = performance?.crystal_armour_bonus;
   return (
     <>
       <p aria-label="Selected combat configuration">
@@ -158,6 +159,12 @@ export function CombatOptionSummary({
             </p>
           ))}
         </div>
+      )}
+      {crystal && (
+        <p aria-label="Crystal armour effect">
+          Crystal armour grants{" "}
+          {attackBonusText(crystal.accuracy_percent, crystal.damage_percent)}
+        </p>
       )}
       {performance?.elite_void_ranged_bonus && (
         <p aria-label="Elite Void ranged effect">

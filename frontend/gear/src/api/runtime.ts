@@ -111,6 +111,14 @@ export function performanceMetrics(value: CombatPerformance): Metrics {
       value.elite_void_ranged_bonus.strength_percent !== 12.5)
   )
     throw new Error("Invalid Elite Void ranged effect metadata");
+  if (value.crystal_armour_bonus != null) {
+    const { accuracy_percent, damage_percent } = value.crystal_armour_bonus;
+    if (
+      ![5, 10, 15, 20, 25, 30].includes(accuracy_percent) ||
+      damage_percent !== accuracy_percent / 2
+    )
+      throw new Error("Invalid crystal armour effect metadata");
+  }
   if (value.vampyre_bonus != null) {
     const effect = value.vampyre_bonus;
     if (

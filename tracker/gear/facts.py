@@ -13,6 +13,9 @@ from tracker.content.loader import Content
 from tracker.content.requirements import Requirement
 from tracker.domain.types import Container, QuestStatus, SkillState, Source
 from tracker.estimation.prices import PriceRecord, resolve_price
+from tracker.gear.crystal import ARMOUR as CRYSTAL_ARMOUR
+from tracker.gear.crystal import CORRUPTED
+from tracker.gear.crystal import FORMS as CRYSTAL_FORMS
 from tracker.gear.powered import MARKET_FORMS, REVIEWS, review
 from tracker.gear.ranged_resources import CONSUMABLE_WEAPON_IDS
 from tracker.gear.revenant_acquisition import (
@@ -237,6 +240,22 @@ def equipment_fact(
             "enchantment consumption is a running expense. Actual charges unknown."
             if ownership["status"] != "owned"
             else "Actual enchantment charges unknown.",
+        }
+    if item.id in CRYSTAL_FORMS:
+        preparation = {
+            "source_item_id": item.id if ownership["status"] == "owned" else None,
+            "usable_item_id": item.id,
+            "market_item_id": None,
+            "charging_required": False,
+            "charges": "not_applicable" if item.id in CORRUPTED else "unknown",
+            "activation_reserve": [],
+            "message": (
+                "Corrupted bow uses no charges."
+                if item.id in CORRUPTED
+                else "Active crystal armour assumed. Remaining charges and upkeep are unknown."
+                if item.id in CRYSTAL_ARMOUR
+                else "One charge per shot. Remaining charges and upkeep are unknown."
+            ),
         }
     if item.id == 23987:
         seed = observed_ownership(snapshot, 4207)
