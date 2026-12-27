@@ -363,6 +363,10 @@ def resolve_auto_role(
             )
             if discipline_problem(configured):
                 continue
+            # An explicit trial has no alternatives to rank. Let the fixed evaluator
+            # report failures for this exact attack, including its actual reach.
+            if selected is not None:
+                return configured, payload
             performance = evaluate_equipment(equipment, items, configured, levels)
             if performance.supported:
                 candidates.append(

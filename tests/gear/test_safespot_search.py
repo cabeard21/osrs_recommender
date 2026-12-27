@@ -53,7 +53,7 @@ def test_duration_changes_search_winner():
         assert result["selected_solution"]["loadouts"]["r"]["equipment"]["weapon"] == expected
 
 
-@pytest.mark.parametrize("mode", ["fixed", "auto", "mixed"])
+@pytest.mark.parametrize("mode", ["fixed", "auto", "mixed", "far", "far_auto", "far_mixed"])
 def test_complete_safespot_search_native_parity(mode):
     case = load_case("melee_1m")
     content = load_content()
@@ -84,6 +84,21 @@ def test_complete_safespot_search_native_parity(mode):
         ),
     )
     roles = (role, RoleConfig(id="ordinary", style="slash")) if mode == "mixed" else (role,)
+    if mode.startswith("far"):
+        far = RoleConfig(
+            id="far",
+            style="ranged",
+            stance="rapid",
+            safe_spotting=True,
+            minimum_attack_range=9,
+            allowed_disciplines=("melee", "ranged") if mode == "far_auto" else None,
+            combat_options=CombatOptionFilters(
+                attack_types=("slash", "standard"),
+                stances=("aggressive", "rapid", "longrange"),
+                spells=(),
+            ),
+        )
+        roles = (role, far) if mode == "far_mixed" else (far,)
     request = case.request.model_copy(update={"roles": roles, "mode": "owned"})
     args = (
         snapshot,
@@ -109,9 +124,22 @@ def test_complete_safespot_search_native_parity(mode):
     for rid, loadout in selected["loadouts"].items():
         expected = reference["selected_solution"]["loadouts"][rid]
         assert loadout["equipment"] == expected["equipment"]
+        assert loadout["combat_option"] == expected["combat_option"]
+        assert (
+            loadout["performance"]["attack_range_tiles"]
+            == expected["performance"]["attack_range_tiles"]
+        )
         assert loadout["performance"]["dps"] == pytest.approx(
             expected["performance"]["dps"], rel=1e-13
         )
-    assert selected["loadouts"]["safe"]["equipment"]["weapon"] in {3202, 29796, 861}
+    if "safe" in selected["loadouts"]:
+        assert selected["loadouts"]["safe"]["equipment"]["weapon"] in {3202, 29796, 861}
+    if mode.startswith("far"):
+        distant = selected["loadouts"]["far"]
+        assert distant["equipment"]["weapon"] == 861
+        assert distant["combat_option"]["stance"] == "longrange"
+        assert distant["performance"]["attack_range_tiles"] == 9
+        if mode == "far_mixed":
+            assert selected["loadouts"]["safe"]["performance"]["attack_range_tiles"] == 2
     assert evidence.snapshot()["native_requests"] > 0
     assert evidence.snapshot()["fallback_requests"] == 0

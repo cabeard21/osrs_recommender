@@ -16,6 +16,9 @@ export function optimizationRequest(scenario: Scenario) {
       id: role.id,
       on_slayer_task: role.onSlayerTask ?? false,
       safe_spotting: role.safeSpotting ?? false,
+      minimum_attack_range: role.safeSpotting
+        ? (role.minimumAttackRange ?? 2)
+        : 2,
       fight_duration_seconds: Number(role.fightDurationSeconds ?? "60"),
       mark_of_darkness: role.markOfDarkness ?? false,
       ...(role.autoDiscipline

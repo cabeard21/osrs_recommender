@@ -13,7 +13,7 @@ from typing import Any
 
 from tracker.content.loader import Content
 from tracker.content.requirements import AllOf, MembersLeaf, SkillLeaf
-from tracker.gear import crystal, staff_reviews
+from tracker.gear import crystal, ordinary_bows, staff_reviews
 from tracker.gear.bolts_catalog import REQUIREMENTS as BOLT_REQUIREMENTS
 from tracker.gear.bolts_catalog import REVISION as BOLT_REVISION
 from tracker.gear.bolts_catalog import TRADEABLE as BOLT_TRADEABLE
@@ -296,6 +296,7 @@ def load_catalog(
             }
         revenant = REVENANT_FORMS.get(row["id"])
         row = revenant_review(row)
+        row = ordinary_bows.apply_review(row)
         row = size_damage_review(
             dragonbane_review(demonbane_review(halberd_review(leafy_review(row))))
         )
@@ -380,6 +381,9 @@ def load_catalog(
             )
         if row["id"] in HALBERD_FORMS:
             requirement = halberd_requirement(row["id"])
+        bow = ordinary_bows.FORMS.get(row["id"])
+        if bow is not None:
+            requirement = bow.requirement()
         if row["id"] in DEMONBANE_REQUIREMENTS:
             demonbane_gates = DEMONBANE_REQUIREMENTS[row["id"]]
             requirement = (
@@ -414,6 +418,7 @@ def load_catalog(
                 "requirements_complete": bool(
                     entries
                     or staff_form is not None
+                    or bow is not None
                     or row["id"] in VAMPYRE_FORMS
                     or row["id"] in crystal.FORMS
                     or row["id"] in VOID_RANGED_FORMS
@@ -436,6 +441,8 @@ def load_catalog(
                 "tradeable": (
                     staff_form.tradeable
                     if staff_form is not None
+                    else True
+                    if bow is not None
                     else False
                     if row["id"] in {12931, COLOSSAL_BLADE}
                     or row["id"] in SALVE_FORMS
@@ -507,6 +514,7 @@ def load_catalog(
             + community_payload
             + reviewed_spells
             + staff_reviews.REVISION
+            + ordinary_bows.REVISION
             + equivalent_reviews
             + POWERED_REVISION
             + REVENANT_REVISION
@@ -538,6 +546,7 @@ def load_catalog(
             + WEIGHT_REDUCER_REVIEW_VERSION.encode()
             + reviewed_spells
             + staff_reviews.REVISION
+            + ordinary_bows.REVISION
             + equivalent_reviews
             + POWERED_REVISION
             + REVENANT_REVISION

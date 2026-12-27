@@ -1,4 +1,11 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { it, expect } from "vitest";
 import { OpponentEditor } from "../components/PvpFields";
 import { GearProvider } from "../state/GearProvider";
@@ -176,8 +183,16 @@ it("recovers after a catalog failure and cancels a search on a new snapshot", as
       <PvpWorkspace />
     </GearProvider>,
   );
-  fireEvent.click(await screen.findByText("Retry presets"));
+  const retry = await screen.findByText("Retry presets");
+  // Let the snapshot effect mount before starting the pending search.
+  await act(async () => {
+    fireEvent.click(retry);
+  });
   fireEvent.click(await screen.findByText("Run optimization"));
+  const signal = transport.mock.calls.find(
+    ([url, init]) => url === "/ui-api/gear/pvp" && init?.method === "POST",
+  )?.[1]?.signal;
+  expect(signal?.aborted).toBe(false);
   const context = await client.getContext();
   vi.spyOn(client, "getContext").mockResolvedValueOnce({
     ...context,
@@ -185,7 +200,7 @@ it("recovers after a catalog failure and cancels a search on a new snapshot", as
   });
   fireEvent.focus(window);
   await screen.findByText(/Account data changed during the search/);
-  expect(transport.mock.calls[2][1]?.signal?.aborted).toBe(true);
+  expect(signal?.aborted).toBe(true);
   expect(screen.getByText("Run optimization")).toBeEnabled();
 });
 function setupWorkspace() {
@@ -246,7 +261,9 @@ it("keeps the submitted run through editing, restoring, cancellation, and API er
   );
   fireEvent.click(screen.getByText("Reoptimize"));
   await screen.findAllByText(/Check that cap/);
-  expect(screen.getByLabelText("Actions each way")).toHaveFocus();
+  await waitFor(() => {
+    expect(screen.getByLabelText("Actions each way")).toHaveFocus();
+  });
   expect(retained).toBeVisible();
   const context = await client.getContext();
   vi.spyOn(client, "getContext").mockResolvedValueOnce({
@@ -282,7 +299,7 @@ it("keeps unscoped server errors on the run alert and resets exploration after a
   fireEvent.click(run);
   const alert = await screen.findByRole("alert");
   expect(alert).toHaveTextContent("Unknown potion");
-  expect(alert).toHaveFocus();
+  await waitFor(() => expect(alert).toHaveFocus());
   expect(screen.getAllByText("Unknown potion")).toHaveLength(1);
   const draft = initialDraft([preset]);
   const result = {

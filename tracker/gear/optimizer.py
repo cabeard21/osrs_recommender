@@ -105,7 +105,7 @@ from tracker.gear.revenant_acquisition import (
 from tracker.gear.salve import MODEL_VERSION as SALVE_MODEL_VERSION
 from tracker.gear.salve import contextual_candidates as salve_candidates
 from tracker.gear.scoring import EquipmentScorer, PreparedEquipment
-from tracker.gear.search_scaffolds import attack_seeds, vampyre_seeds
+from tracker.gear.search_scaffolds import attack_seeds, reachable_weapons, vampyre_seeds
 from tracker.gear.search_scaffolds import contextual_candidates as scaffold_candidates
 from tracker.gear.search_scaffolds import no_solution_hints as vampyre_hints
 from tracker.gear.slayer import MODEL_VERSION as SLAYER_MODEL_VERSION
@@ -167,6 +167,7 @@ class RoleConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     _in_wilderness: bool = PrivateAttr(default=False)
     safe_spotting: bool = Field(default=False, strict=True)
+    minimum_attack_range: int = Field(default=2, ge=2, le=10, strict=True)
     fight_duration_seconds: int = Field(default=60, ge=1, le=3600, strict=True)
     on_slayer_task: bool = Field(default=False, strict=True)
     mark_of_darkness: bool = Field(default=False, strict=True)
@@ -1992,6 +1993,10 @@ class _Search:
                         )
                     )
                 )
+                if slot == "weapon":
+                    options = reachable_weapons(self, (role,), options)
+                    if not options:
+                        return []
                 choices.append(options)
             if self.native_context is not None:
                 from tracker.gear.native.adapter import expand
@@ -2140,6 +2145,10 @@ class _Search:
             self.reporter.slots(index / len(SLOTS))
             complete = index == len(SLOTS) - 1 and len(roles) == len(self.request.roles)
             choices = [locks[slot]] if slot in locks else self.pools[slot]
+            if slot == "weapon":
+                choices = reachable_weapons(self, roles, choices)
+                if not choices:
+                    return []
             if self.native_context is not None:
                 from tracker.gear.native.adapter import expand
 
@@ -3170,6 +3179,12 @@ def optimize(
                 ]
                 if winners[-1] is None and any(r.combat_options is not None for r in request.roles)
                 else []
+            ),
+            *(
+                f"Safe spotting for {r.id} requires at least {r.minimum_attack_range} tiles. "
+                "Check allowed stances and weapon locks."
+                for r in request.roles
+                if winners[-1] is None and r.safe_spotting
             ),
             "Secondary priorities order DPS ties; secondary frontiers show best-found "
             "tradeoffs, without a global optimality guarantee.",

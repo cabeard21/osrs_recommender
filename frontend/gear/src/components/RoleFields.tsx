@@ -379,7 +379,8 @@ export function RoleFields({
               <small>
                 {" · "}
                 {[
-                  role.safeSpotting && "Safe spotting",
+                  role.safeSpotting &&
+                    `Safe spotting ≥ ${role.minimumAttackRange ?? 2} tiles`,
                   role.onSlayerTask && "Slayer task",
                   (role.style === "magic" || role.autoDiscipline) &&
                     role.markOfDarkness &&
@@ -401,10 +402,28 @@ export function RoleFields({
               />
               Safe spotting
             </label>
+            {role.safeSpotting && (
+              <label>
+                Minimum attack range
+                <select
+                  value={role.minimumAttackRange ?? 2}
+                  aria-describedby={`${role.id}-safespot-help`}
+                  onChange={(event) =>
+                    onChange({ minimumAttackRange: Number(event.target.value) })
+                  }
+                >
+                  {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((tiles) => (
+                    <option key={tiles} value={tiles}>
+                      {tiles} tiles
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <p id={`${role.id}-safespot-help`}>
-              Require attacks with at least two-tile reach. Choose a suitable
-              obstacle or location; your selected combat options and locks still
-              apply.
+              Require attacks that reach at least {role.minimumAttackRange ?? 2}{" "}
+              tiles using your allowed combat options and locks. Choose a
+              suitable obstacle or location.
             </p>
             <label>
               Fight duration for status damage (seconds)

@@ -101,6 +101,10 @@ export function parseOptimization(
       ...object(role),
       on_slayer_task: object(role).on_slayer_task ?? false,
       safe_spotting: object(role).safe_spotting ?? false,
+      minimum_attack_range:
+        object(role).minimum_attack_range === undefined
+          ? 2
+          : object(role).minimum_attack_range,
       fight_duration_seconds: object(role).fight_duration_seconds ?? 60,
       mark_of_darkness: object(role).mark_of_darkness ?? false,
     })),

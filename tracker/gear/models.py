@@ -306,6 +306,7 @@ class StaffEffect(GearModel):
 
 
 class CombatPerformance(GearModel):
+    attack_range_tiles: int | None = Field(default=None, ge=1, le=10)
     staff_effect: StaffEffect | None = None
     vampyre_bonus: VampyreBonus | None = None
     crystal_armour_bonus: CrystalArmourBonus | None = None

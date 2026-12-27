@@ -17,28 +17,44 @@ test("safe spotting persists and restricts optimization and exact weapon trials"
     exact: true,
   });
   await toggle.check();
+  const minimum = page.getByRole("combobox", { name: "Minimum attack range" });
+  await expect(minimum).toHaveValue("2");
+  await minimum.selectOption("3");
   await expect
     .poll(() => page.evaluate(() => JSON.stringify(sessionStorage)))
-    .toContain('safeSpotting\\\":true');
+    .toContain('minimumAttackRange\\\":3');
   await page.reload();
   await expect(modifiers).toContainText("Safe spotting");
   await modifiers.click();
   await expect(toggle).toBeChecked();
+  await expect(minimum).toHaveValue("3");
+  const run = page.getByRole("button", {
+    name: "Run optimization",
+    exact: true,
+  });
+  await run.click();
+  await expect(
+    page.getByRole("heading", { name: /No feasible solution found/ }),
+  ).toBeVisible();
+  if (!(await minimum.isVisible())) await modifiers.click();
+  await minimum.selectOption("2");
   const pending = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname.endsWith("/ui-api/gear/optimizations") &&
       r.request().method() === "POST",
   );
-  await page
-    .getByRole("button", { name: "Run optimization", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Reoptimize", exact: true }).click();
   const optimized = await pending;
   expect(optimized.status(), await optimized.text()).toBe(200);
   const result = await optimized.json();
   expect(result.scenario.roles[0].safe_spotting).toBe(true);
+  expect(result.scenario.roles[0].minimum_attack_range).toBe(2);
   expect(result.scenario.roles[0].fight_duration_seconds).toBe(60);
   const loadout = result.result.selected_solution.loadouts["role-1"];
   expect([3198, 3202]).toContain(loadout.equipment.weapon);
+  await expect(page.getByLabel("Attack range", { exact: true })).toContainText(
+    "2 tiles",
+  );
   await page.getByRole("button", { name: /^weapon .*halberd/i }).click();
   const alternative =
     loadout.equipment.weapon === 3202 ? "Mithril halberd" : "Rune halberd";
@@ -61,6 +77,9 @@ test("safe spotting persists and restricts optimization and exact weapon trials"
   await expect(
     page.getByRole("table", { name: "Manual trial comparison" }),
   ).toBeVisible();
+  await expect(page.getByRole("row", { name: /Attack range/ })).toContainText(
+    "2 tiles",
+  );
   const native = await (
     await page.request.get("/test/native-diagnostics")
   ).json();

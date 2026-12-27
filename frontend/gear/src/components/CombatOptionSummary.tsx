@@ -85,7 +85,13 @@ export function CombatOptionSummary({
   option?: CombatOption;
   role: Pick<
     Role,
-    "style" | "attackType" | "stance" | "spell" | "combatOptions"
+    | "style"
+    | "attackType"
+    | "stance"
+    | "spell"
+    | "combatOptions"
+    | "safeSpotting"
+    | "minimumAttackRange"
   >;
   weapon: string;
   performance?: CombatPerformance;
@@ -113,12 +119,23 @@ export function CombatOptionSummary({
   const salve = performance?.salve_bonus;
   const staff = performance?.staff_effect;
   const crystal = performance?.crystal_armour_bonus;
+  const range = performance?.attack_range_tiles;
   return (
     <>
       <p aria-label="Selected combat configuration">
         {weapon} · {attack} · {stance}
         {spell ? ` · ${spell.replaceAll("_", " ")}` : ""}
       </p>
+      {(range != null || role.safeSpotting) && (
+        <p aria-label="Attack range">
+          Attack range{" "}
+          {range == null
+            ? "unknown"
+            : `${range} ${range === 1 ? "tile" : "tiles"}`}
+          {role.safeSpotting &&
+            ` · Minimum required ${role.minimumAttackRange ?? 2} tiles`}
+        </p>
+      )}
       {prayerIds && <PrayerSummary ids={prayerIds} catalog={prayerCatalog} />}
       {staff && (
         <p aria-label="Staff effect">

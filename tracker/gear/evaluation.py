@@ -308,11 +308,6 @@ def loadout_problems(
                     "message": f"Equipment does not satisfy the {slot} lock.",
                 }
             )
-    from tracker.gear.attack_reach import safe_spotting_problem
-
-    reach_problem = safe_spotting_problem(items.get(equipment.get("weapon", -1)), role)
-    if reach_problem:
-        problems.append({"path": "equipment.weapon", "message": reach_problem})
     return tuple(problems)
 
 
@@ -337,7 +332,14 @@ def evaluate_configuration(
     combat_resolved: bool = True,
 ) -> dict[str, Any]:
     """Evaluate one fixed ordinary loadout without generating or repairing candidates."""
+    from tracker.gear.attack_reach import safe_spotting_problem
+
     reasons = list(loadout_problems(equipment, items, facts, request, role))
+    # Physical validation also runs before the optimizer has selected a stance.
+    if combat_resolved:
+        reach_problem = safe_spotting_problem(items.get(equipment.get("weapon", -1)), role)
+        if reach_problem:
+            reasons.append({"path": "equipment.weapon", "message": reach_problem})
     ids = set(equipment.values())
     required = purchases(ids, facts, request)
     cost = (
@@ -404,7 +406,11 @@ def evaluate_configuration(
                 "message": reason,
             }
         )
-    performance = evaluate_equipment(equipment, items, role, levels) if not reasons else None
+    performance = (
+        evaluate_equipment(equipment, items, role, levels)
+        if combat_resolved and not reasons
+        else None
+    )
     status = "invalid" if reasons else "valid"
     if performance is not None and not performance.supported:
         status = "unsupported"

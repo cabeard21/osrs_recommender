@@ -102,6 +102,7 @@ def test_complete_synergy_seeds_respect_locks_and_budget():
     from tracker.gear.optimizer import OptimizationRequest, _Search
 
     search = object.__new__(_Search)
+    search.wilderness = None
     role = RoleConfig(id="r", style="slash")
     search.request = OptimizationRequest(roles=(role,))
     search.eligible = {3202: None, 29796: None, 12931: None}
@@ -115,3 +116,71 @@ def test_complete_synergy_seeds_respect_locks_and_budget():
         assert search.synergy_seeds((role.model_copy(update={"locks": locks}),)) == [{}]
     search.cost = lambda _: 1
     assert search.synergy_seeds((role,)) == [{}]
+
+
+@pytest.mark.parametrize("invalid", [1, 11, 2.5, "5", True, None])
+def test_minimum_is_a_strict_tile_count(invalid):
+    with pytest.raises(ValidationError, match="minimum_attack_range"):
+        RoleConfig(id="r", style="slash", safe_spotting=True, minimum_attack_range=invalid)
+
+
+def test_minimum_range_defaults_and_disabled_constraint():
+    weapon = EquipmentDefinition(
+        id=3202, name="Rune halberd", slot="weapon", attack_styles=("slash",)
+    )
+    role = RoleConfig(id="r", style="slash", safe_spotting=True)
+    assert role.minimum_attack_range == 2
+    assert evaluate_loadout([weapon], role, LEVELS).attack_range_tiles == 2
+    short = role.model_copy(update={"minimum_attack_range": 3})
+    result = evaluate_loadout([weapon], short, LEVELS)
+    assert not result.supported
+    assert "2 tiles" in str(result.limitations) and "3 tiles" in str(result.limitations)
+    assert evaluate_loadout(
+        [weapon], short.model_copy(update={"safe_spotting": False}), LEVELS
+    ).supported
+
+
+def test_range_uses_selected_attack():
+    from tracker.gear.attack_reach import attack_range_tiles, safe_spotting_problem
+
+    weapon = EquipmentDefinition(
+        id=806,
+        name="Bronze dart",
+        slot="weapon",
+        attack_styles=("ranged",),
+        attack_profiles=(("ranged", "rapid"), ("ranged", "longrange")),
+    )
+    role = RoleConfig(
+        id="r", style="ranged", stance="rapid", safe_spotting=True, minimum_attack_range=5
+    )
+    assert attack_range_tiles(weapon, role.style, role.stance) == 3
+    assert "Longrange" in str(safe_spotting_problem(weapon, role))
+    long = role.model_copy(update={"stance": "longrange"})
+    assert attack_range_tiles(weapon, long.style, long.stance) == 5
+    assert safe_spotting_problem(weapon, long) is None
+    assert safe_spotting_problem(weapon.model_copy(update={"id": 99999}), long)
+    spell = RoleConfig(id="m", style="magic", safe_spotting=True, minimum_attack_range=10)
+    assert evaluate_loadout([], spell, LEVELS).attack_range_tiles == 10
+
+
+def test_powered_reach_is_not_spellbook_reach(make_content):
+    from tracker.gear.attack_reach import attack_range_tiles, safe_spotting_problem
+    from tracker.gear.catalog import load_catalog
+
+    staff = load_catalog(make_content()).items[11907]
+    role = RoleConfig(id="m", style="magic", safe_spotting=True, minimum_attack_range=9)
+    powered = role.model_copy(update={"powered_attack": staff.powered_attack})
+    assert attack_range_tiles(staff, "magic", "accurate", powered_attack=staff.powered_attack) == 7
+    assert safe_spotting_problem(staff, powered)
+    assert safe_spotting_problem(staff, powered.model_copy(update={"stance": "longrange"})) is None
+
+
+def test_lower_bound_cannot_satisfy_higher_minimum(make_content):
+    from tracker.gear.attack_reach import attack_range_tiles, safe_spotting_problem
+    from tracker.gear.catalog import load_catalog
+
+    bow = load_catalog(make_content()).items[23855]
+    role = RoleConfig(id="r", style="ranged", safe_spotting=True)
+    assert attack_range_tiles(bow, "ranged", "accurate") is None
+    assert safe_spotting_problem(bow, role) is None
+    assert safe_spotting_problem(bow, role.model_copy(update={"minimum_attack_range": 3}))

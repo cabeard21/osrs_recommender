@@ -114,13 +114,46 @@ References: [Colossal blade](https://oldschool.runescape.wiki/w/Colossal_blade),
 
 ## Safe spotting and ordinary halberd attacks
 
-Each scored role accepts strict `safe_spotting` (default `false`) and integer
-`fight_duration_seconds` (1–3,600, default 60). Safe spotting intersects the
-existing options and locks with reviewed attack reach of at least two tiles.
-It does not select Longrange automatically, enable excluded options, identify
+Each scored role accepts strict `safe_spotting` (default `false`), integer
+`minimum_attack_range` (2–10 tiles, default 2) and integer
+`fight_duration_seconds` (1–3,600, default 60). The minimum applies only when
+safe spotting is enabled. Each selected attack must reach at least that many
+tiles with its actual stance. For example, a shortbow can satisfy a nine-tile
+minimum on Longrange if allowed, but falls short on Rapid.
+
+`performance.attack_range_tiles` gives the selected attack's reach, including
+in manual comparisons. A null value means exact reach is unverified. Forms
+reviewed only for the original two-tile minimum cannot qualify above two tiles.
+Spellbook casts reach ten tiles. Powered attacks use the staff and stance.
+Safe spotting does not enable excluded options, override locks, identify
 obstacles, or guarantee that an NPC cannot retaliate. Unscored utility roles
 cannot request the constraint. Incompatible choices produce no valid setup
 rather than a relaxed search. The same rule applies to fixed comparisons.
+
+### Ordinary longbows and composite bows
+
+The [six standard longbows](https://oldschool.runescape.wiki/w/Longbow_(weapon))
+and [willow, yew and magic composite bows](https://oldschool.runescape.wiki/w/Composite_bow)
+reach ten tiles on Accurate, Rapid and Longrange. All are two-handed Standard
+ranged weapons. Longbows attack every six ticks and composite bows every five,
+with Rapid reducing each interval by one tick.
+
+| Wood | Ranged | Highest ordinary arrow | Availability |
+| --- | ---: | --- | --- |
+| Regular | 1 | Iron | Free |
+| Oak | 5 | Steel | Free |
+| Willow | 20 | Mithril | Free |
+| Maple | 30 | Adamant | Free |
+| Yew | 40 | Rune | Members |
+| Magic | 50 | Amethyst | Members |
+
+Both magic bows also accept Broad and Seeking broad arrows with the existing
+Slayer requirements. Weapon purchases count toward the gear budget, while
+arrows contribute to running cost. Desktop Gear needs cached prices from a
+sync service with the updated catalog before recommending unowned bows for
+purchase. The review excludes special attacks and quest-specific variants.
+
+### Ordinary halberds
 
 Ordinary halberd forms are reviewed by exact physical ID, with their own wear
 gates and legal profiles. Spears, scythes, and salamanders do not qualify as
