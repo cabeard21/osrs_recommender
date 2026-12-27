@@ -27,6 +27,30 @@ if TYPE_CHECKING:
     from tracker.gear.optimizer import RoleConfig, _Search
 
 
+def reachable_weapons(
+    search: _Search, roles: tuple[RoleConfig, ...], choices: list[int | None]
+) -> list[int | None]:
+    """Exclude impossible ranged attacks before shields can crowd out unscored bows."""
+    from tracker.gear.attack_reach import safe_spotting_problem
+
+    for role in roles:
+        if role.style != "ranged" or not role.safe_spotting:
+            continue
+        # Only check attacks here. Ammo is assigned after weapon and shield.
+        choices = [
+            i
+            for i in choices
+            if i is not None
+            and i in search.eligible
+            and (
+                search.configured_options(role, search.eligible[i])
+                if role.combat_options is not None
+                else safe_spotting_problem(search.eligible[i], role) is None
+            )
+        ]
+    return choices
+
+
 def tier(role: RoleConfig) -> int:
     return target_tier(role.target.traits) if role.target and role.style != "special" else 0
 

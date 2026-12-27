@@ -11,6 +11,8 @@ const number = (value: number, digits = 2) => value.toFixed(digits);
 const signed = (value: number, digits = 2) =>
   `${value > 0 ? "+" : ""}${number(value, digits)}`;
 const gp = (value: number) => `${value.toLocaleString()} GP`;
+const tiles = (value: number | null | undefined) =>
+  value == null ? "Unknown" : `${value} ${value === 1 ? "tile" : "tiles"}`;
 
 export function TrialComparison({
   trial,
@@ -56,6 +58,23 @@ export function TrialComparison({
           `${number(second.attack_interval!, 1)} s`,
           `${signed(deltas.attack_interval, 1)} s`,
         ],
+        ...(first.attack_range_tiles != null ||
+        second.attack_range_tiles != null
+          ? [
+              [
+                "Attack range",
+                tiles(first.attack_range_tiles),
+                tiles(second.attack_range_tiles),
+                first.attack_range_tiles != null &&
+                second.attack_range_tiles != null
+                  ? signed(
+                      second.attack_range_tiles - first.attack_range_tiles,
+                      0,
+                    )
+                  : "—",
+              ],
+            ]
+          : []),
         [
           "Additional GP required",
           gp(baseline.purchase_cost_gp!),

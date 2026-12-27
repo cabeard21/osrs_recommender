@@ -7,18 +7,39 @@ import {
   newDraft,
   newRole,
   normalize,
+  initialState,
+  reducer,
   upgradeStoredDraft,
 } from "../state/scenario";
-import { optimizationRequest } from "../api/httpClient";
+import { optimizationRequest, parseOptimization } from "../api/httpClient";
+import { matchesOptimizationPolicy } from "../api/optimizationModes";
+import { describeDraftChanges } from "../state/draftChanges";
 import { CombatOptionSummary } from "../components/CombatOptionSummary";
 import { TargetSusceptibilityFields } from "../components/TargetSusceptibilityFields";
 import { CrystalHalberdFields } from "../components/CrystalHalberdFields";
 import { performanceMetrics } from "../api/runtime";
-import type { CombatPerformance } from "../api/contracts";
+import type { CombatPerformance, OptimizationReply } from "../api/contracts";
 
 it("restores legacy defaults and validates strict safespot settings", () => {
   const draft = newDraft();
   expect(upgradeStoredDraft(draft)?.roles[0].safeSpotting).toBe(false);
+  const legacy = {
+    ...draft.roles[0],
+    safeSpotting: true,
+    minimumAttackRange: undefined,
+  };
+  expect(
+    upgradeStoredDraft({ ...draft, roles: [legacy] })?.roles[0]
+      .minimumAttackRange,
+  ).toBe(2);
+  for (const minimumAttackRange of [null, true, "3", 1, 2.5, 11]) {
+    const invalid = {
+      ...draft,
+      roles: [{ ...legacy, minimumAttackRange } as never],
+    };
+    expect(upgradeStoredDraft(invalid)).toBeNull();
+    expect(() => normalize(invalid, "snapshot")).toThrow(/range/i);
+  }
   expect(upgradeStoredDraft(draft)?.roles[0].fightDurationSeconds).toBe("60");
   for (const settings of [
     { safeSpotting: "yes" },
@@ -39,12 +60,16 @@ it("transports independent settings without replacing selected options or locks"
   const role = {
     ...draft.roles[0],
     safeSpotting: true,
+    minimumAttackRange: 6,
     fightDurationSeconds: "120",
     locks: { weapon: 3202 },
     stance: "controlled",
   };
   const request = optimizationRequest(
-    normalize({ ...draft, roles: [role, newRole(2)] }, "snapshot"),
+    normalize(
+      { ...draft, roles: [role, { ...newRole(2), minimumAttackRange: 8 }] },
+      "snapshot",
+    ),
   );
   expect(
     request.roles.map((r) => [r.safe_spotting, r.fight_duration_seconds]),
@@ -53,7 +78,58 @@ it("transports independent settings without replacing selected options or locks"
     [false, 60],
   ]);
   expect(request.roles[0].locks).toEqual({ weapon: 3202 });
+  expect(request.roles.map((r) => r.minimum_attack_range)).toEqual([6, 2]);
   expect(request.roles[0].stance).toBe("controlled");
+});
+
+it("reports a range-only change and restores the saved minimum", () => {
+  const draft = newDraft();
+  const role = {
+    ...draft.roles[0],
+    safeSpotting: true,
+    minimumAttackRange: 10,
+  };
+  const changed = { ...draft, roles: [role] };
+  expect(upgradeStoredDraft(changed)?.roles[0].minimumAttackRange).toBe(10);
+  const before = normalize(
+    { ...draft, roles: [{ ...role, minimumAttackRange: 8 }] },
+    "snapshot",
+  );
+  expect(describeDraftChanges(changed, before.request)).toContain(
+    "Configuration 1 minimum attack range changed to 10 tiles",
+  );
+  const scenario = normalize(changed, "snapshot");
+  const result = { scenario: before } as OptimizationReply;
+  expect(
+    matchesOptimizationPolicy({ scenario } as OptimizationReply, result),
+  ).toBe(false);
+  const state = reducer(initialState(), {
+    type: "start",
+    mode: "single",
+    generation: 1,
+    scenario,
+  });
+  const updated = reducer(state, {
+    type: "success",
+    mode: "single",
+    generation: 1,
+    result,
+  });
+  expect(updated.single.result).toBeNull();
+  expect(updated.single.error).toMatch(/Safe spotting/);
+  expect(() =>
+    parseOptimization(
+      {
+        api_version: "gear-ui-v1",
+        items: [],
+        evaluated_at: "date",
+        price_revision: "prices",
+        scenario_fingerprint: "id",
+        scenario: optimizationRequest(before),
+      },
+      scenario,
+    ),
+  ).toThrow(/scenario does not match/);
 });
 
 it("offers persistent safespot controls without changing combat selections", async () => {
@@ -66,9 +142,15 @@ it("offers persistent safespot controls without changing combat selections", asy
     name: "Safe spotting",
   });
   expect(checkbox).not.toBeChecked();
+  expect(screen.queryByLabelText("Minimum attack range")).toBeNull();
   fireEvent.click(checkbox);
+  const range = screen.getByLabelText("Minimum attack range");
+  expect(range).toHaveValue("2");
+  fireEvent.change(range, { target: { value: "7" } });
   fireEvent.click(screen.getByRole("button", { name: "magic" }));
   expect(checkbox).toBeChecked();
+  expect(screen.getByLabelText("Minimum attack range")).toHaveValue("7");
+  expect(screen.getByText(/Safe spotting ≥ 7 tiles/)).toBeInTheDocument();
   expect(
     screen.getByLabelText("Fight duration for status damage (seconds)"),
   ).toHaveValue(60);

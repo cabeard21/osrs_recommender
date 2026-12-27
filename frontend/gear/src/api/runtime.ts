@@ -35,6 +35,10 @@ export function performanceMetrics(value: CombatPerformance): Metrics {
     value.accuracy! < 0 ||
     value.accuracy! > 1 ||
     value.attack_interval! <= 0 ||
+    (value.attack_range_tiles != null &&
+      (!Number.isSafeInteger(value.attack_range_tiles) ||
+        value.attack_range_tiles < 1 ||
+        value.attack_range_tiles > 10)) ||
     !strings(value.limitations) ||
     Object.values(object(value.bonuses)).some(
       (bonus) => typeof bonus !== "number" || !Number.isFinite(bonus),

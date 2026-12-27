@@ -94,6 +94,7 @@ export interface CrystalHalberdCharging {
 }
 export interface Role {
   safeSpotting?: boolean;
+  minimumAttackRange?: number;
   fightDurationSeconds?: string;
   onSlayerTask?: boolean;
   markOfDarkness?: boolean;
@@ -550,6 +551,7 @@ export interface VampyreBonus {
   hit_cap: 10 | null;
 }
 export interface CombatPerformance {
+  attack_range_tiles?: number | null;
   crystal_armour_bonus?: {
     accuracy_percent: number;
     damage_percent: number;

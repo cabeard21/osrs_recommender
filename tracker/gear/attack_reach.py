@@ -10,7 +10,7 @@ from typing import Any
 from tracker.gear.halberds import FORMS
 from tracker.gear.models import EquipmentDefinition
 
-MODEL_VERSION = "safe-spotting-reach-v1"
+MODEL_VERSION = "safe-spotting-reach-v2"
 SALAMANDERS = frozenset({10146, 10147, 10148, 28834, 10149})
 
 # Exact pinned catalog profiles; new forms require an explicit reach review.
@@ -237,37 +237,64 @@ REVIEWED_RANGED_IDS = frozenset(
 )
 
 
-def safe_spotting_problem(weapon: EquipmentDefinition | None, role: Any) -> str | None:
-    if not getattr(role, "safe_spotting", False):
-        return None
-    style = role.style
-    supported = False
+def _ranges(
+    weapon: EquipmentDefinition | None, style: str, spell: str | None, powered_attack: str | None
+) -> tuple[int | None, int | None] | None:
+    """Normal and Longrange reach. A reviewed pair of nulls guarantees only two tiles."""
+    from tracker.gear.reach_data import POWERED_RANGES, RANGED_RANGES
+
     if style in {"stab", "slash", "crush"}:
-        supported = weapon is not None and weapon.id in FORMS
-    elif style == "ranged":
-        supported = bool(
-            weapon
-            and weapon.id in REVIEWED_RANGED_IDS
-            and weapon.id not in SALAMANDERS
-            and any(p[0] == "ranged" for p in weapon.attack_profiles)
-        )
-    elif style == "magic":
-        # Casting uses the spell's reach, not the wielded staff's melee reach.
+        return (2, 2) if weapon and weapon.id in FORMS else (1, 1)
+    if style == "ranged" and weapon:
+        if weapon.id in SALAMANDERS:
+            return (1, 1)
+        if weapon.id in REVIEWED_RANGED_IDS and any(
+            p[0] == "ranged" for p in weapon.attack_profiles
+        ):
+            return RANGED_RANGES[weapon.id]
+    if style == "magic":
         from tracker.gear.combat import SPELLS
         from tracker.gear.powered import supports_powered
 
-        supported = (
-            bool(weapon and supports_powered(weapon))
-            if getattr(role, "powered_attack", None)
-            else role.spell in SPELLS
-        )
-    if supported:
+        if powered_attack:
+            if weapon and supports_powered(weapon):
+                return POWERED_RANGES.get(weapon.powered_attack_model or "", (None, None))
+        elif spell and spell in SPELLS:
+            return (10, 10)
+    return None
+
+
+def attack_range_tiles(
+    weapon: EquipmentDefinition | None,
+    style: str,
+    stance: str,
+    spell: str | None = None,
+    powered_attack: str | None = None,
+) -> int | None:
+    ranges = _ranges(weapon, style, spell, powered_attack)
+    return ranges[int(stance == "longrange")] if ranges else None
+
+
+def safe_spotting_problem(weapon: EquipmentDefinition | None, role: Any) -> str | None:
+    if not getattr(role, "safe_spotting", False):
+        return None
+    minimum = getattr(role, "minimum_attack_range", 2)
+    stance = getattr(role, "stance", "accurate")
+    ranges = _ranges(
+        weapon, role.style, getattr(role, "spell", None), getattr(role, "powered_attack", None)
+    )
+    reach = ranges[int(stance == "longrange")] if ranges else None
+    if ranges and (reach if reach is not None else 2) >= minimum:
         return None
     name = weapon.name if weapon else "Unarmed attacks"
-    return (
-        f"Safe spotting requires reviewed attack reach of at least two tiles; "
-        f"{name} cannot satisfy the selected {style} attack."
-    )
+    reason = f"Safe spotting requires at least {minimum} tiles. "
+    if reach is None:
+        return reason + f"That range has not been verified for {name} with {role.style}."
+    unit = "tile" if reach == 1 else "tiles"
+    reason += f"{name} reaches {reach} {unit} on {stance.title()}. "
+    if ranges and (ranges[1] or 0) >= minimum:
+        return reason + "Try Longrange or choose a weapon with greater reach."
+    return reason + "Choose an attack with greater reach."
 
 
 def policy_context(request: Any) -> dict[str, Any]:
@@ -279,6 +306,9 @@ def policy_context(request: Any) -> dict[str, Any]:
         "halberd_model_version": HALBERD_MODEL_VERSION,
         "status_damage_model_version": STATUS_MODEL_VERSION,
         "safe_spotting": {r.id: r.safe_spotting for r in request.roles},
+        "minimum_attack_range": {
+            r.id: r.minimum_attack_range if r.safe_spotting else None for r in request.roles
+        },
         "fight_duration_seconds": {r.id: r.fight_duration_seconds for r in request.roles},
         "status_target_state": "independent-clean-target-continuous-attacks",
         "status_susceptibility": {

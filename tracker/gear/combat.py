@@ -1304,8 +1304,11 @@ def _calculate(
         HitsplatPerformance(accuracy=p, max_hit=m)
         for m, p in zip(max_hits, probabilities, strict=True)
     )
+    from tracker.gear.attack_reach import attack_range_tiles
+
     return CombatPerformance(
         supported=True,
+        attack_range_tiles=attack_range_tiles(weapon, style, stance, spell, powered_attack),
         staff_effect=StaffEffect(
             item_id=staff_id,
             accuracy_percent=smoke_bonus,

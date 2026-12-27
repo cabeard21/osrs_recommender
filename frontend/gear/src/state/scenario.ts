@@ -41,6 +41,15 @@ import {
   reservedSupplySlots,
   validationMessage,
 } from "./setupValidation";
+function validMinimumRange(value: unknown) {
+  return (
+    value === undefined ||
+    (typeof value === "number" &&
+      Number.isInteger(value) &&
+      value >= 2 &&
+      value <= 10)
+  );
+}
 const EMPTY_GROUP_NOUNS = {
   attack_types: "attack type",
   stances: "stance",
@@ -49,6 +58,7 @@ const EMPTY_GROUP_NOUNS = {
 export const newRole = (index: number) => ({
   onSlayerTask: false,
   safeSpotting: false,
+  minimumAttackRange: 2,
   fightDurationSeconds: "60",
   markOfDarkness: false,
   id: `role-${index}`,
@@ -233,6 +243,8 @@ export function normalize(
       typeof role.safeSpotting !== "boolean"
     )
       throw new Error("Choose a valid safe spotting setting.");
+    if (!validMinimumRange(role.minimumAttackRange))
+      throw new Error("Choose a minimum attack range from 2 to 10 tiles.");
     fightDuration(role.fightDurationSeconds);
     if (role.utility && role.safeSpotting)
       throw new Error("Safe spotting requires a scored combat configuration.");
@@ -264,6 +276,7 @@ export function normalize(
       ...structuredClone(r),
       onSlayerTask: r.onSlayerTask ?? false,
       safeSpotting: r.safeSpotting ?? false,
+      minimumAttackRange: r.safeSpotting ? (r.minimumAttackRange ?? 2) : 2,
       fightDurationSeconds: r.fightDurationSeconds ?? "60",
       markOfDarkness: r.markOfDarkness ?? false,
       weight: activeTimeWeight(r.weight),
@@ -1083,6 +1096,7 @@ function reduceState(state: State, action: Action): State {
           current.submitted?.request.roles.map((role) => [
             role.id,
             role.safeSpotting ?? false,
+            role.minimumAttackRange ?? 2,
             role.fightDurationSeconds ?? "60",
           ]),
         ) !==
@@ -1090,6 +1104,7 @@ function reduceState(state: State, action: Action): State {
           action.result.scenario.request.roles.map((role) => [
             role.id,
             role.safeSpotting ?? false,
+            role.minimumAttackRange ?? 2,
             role.fightDurationSeconds ?? "60",
           ]),
         )
@@ -1493,6 +1508,7 @@ export function upgradeStoredDraft(value: unknown): Draft | null {
       (r: {
         onSlayerTask?: unknown;
         safeSpotting?: unknown;
+        minimumAttackRange?: unknown;
         fightDurationSeconds?: unknown;
         markOfDarkness?: unknown;
         id: unknown;
@@ -1504,6 +1520,7 @@ export function upgradeStoredDraft(value: unknown): Draft | null {
         typeof r.id === "string" &&
         typeof r.name === "string" &&
         (r.onSlayerTask === undefined || typeof r.onSlayerTask === "boolean") &&
+        validMinimumRange(r.minimumAttackRange) &&
         (r.safeSpotting === undefined || typeof r.safeSpotting === "boolean") &&
         (r.fightDurationSeconds === undefined ||
           (typeof r.fightDurationSeconds === "string" &&
@@ -1549,6 +1566,7 @@ export function upgradeStoredDraft(value: unknown): Draft | null {
           ...role,
           onSlayerTask: role.onSlayerTask ?? false,
           safeSpotting: role.safeSpotting ?? false,
+          minimumAttackRange: role.minimumAttackRange ?? 2,
           fightDurationSeconds: role.fightDurationSeconds ?? "60",
           markOfDarkness: role.markOfDarkness ?? false,
         })),

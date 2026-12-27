@@ -41,6 +41,7 @@ export function describeDraftChanges(
           onSlayerTask?: boolean;
           markOfDarkness?: boolean;
           safeSpotting?: boolean;
+          minimumAttackRange?: number;
           fightDurationSeconds?: string;
         }
       | undefined;
@@ -50,6 +51,14 @@ export function describeDraftChanges(
     )
       changes.push(
         `${role.name} safe spotting changed to ${role.safeSpotting ? "on" : "off"}`,
+      );
+    if (
+      previous?.safeSpotting &&
+      role.safeSpotting &&
+      (previous.minimumAttackRange ?? 2) !== (role.minimumAttackRange ?? 2)
+    )
+      changes.push(
+        `${role.name} minimum attack range changed to ${role.minimumAttackRange ?? 2} tiles`,
       );
     if (
       previous &&

@@ -712,11 +712,15 @@ class VectorSearch:
             if any(slot in locks and locks[slot] != item for slot, item in role.locks.items()):
                 return []
             locks = {**locks, **role.locks}
-        from tracker.gear.search_scaffolds import attack_seeds
+        from tracker.gear.search_scaffolds import attack_seeds, reachable_weapons
 
         states: list[dict[str, int]] = [{}, *attack_seeds(self.search, roles)]
         for slot in SLOTS:
             choices = [locks[slot]] if slot in locks else self.pools[slot]
+            if slot == "weapon":
+                choices = reachable_weapons(self.search, roles, choices)
+                if not choices:
+                    return []
             expanded = (
                 self._native_equipment(roles, states, choices, slot) if slot != SLOTS[-1] else None
             )
